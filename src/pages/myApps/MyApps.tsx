@@ -33,6 +33,7 @@ import { useUninstallApp } from "../../hooks/useUninstallApp";
 import { useUpdateAll } from "../../hooks/useUpdateAll";
 import { useUpdateApp } from "../../hooks/useUpdateApp";
 import { refreshInstalledPackages } from "../../services/installedPackages";
+import { useDebSupportEnabled } from "../../store/debSupportStore";
 import { useInstalledAppsStore } from "../../store/installedAppsStore";
 import { brand, hues, lines, neutral, status } from "../../theme/tokens";
 import { debFailureKey, refreshDebSources } from "../../utils/debOperations";
@@ -87,17 +88,23 @@ export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
 	);
 
 	// Fuente activa: "flatpak" (comportamiento actual) o "deb" (apps .deb).
-	const [source, setSource] = useState<"flatpak" | "deb">("flatpak");
+	const [selectedSource, setSource] = useState<"flatpak" | "deb">("flatpak");
+	const debEnabled = useDebSupportEnabled();
+	const source = debEnabled ? selectedSource : "flatpak";
 	const { debApps, isLoadingDebs, loadDebApps } = useDebApps();
 	const {
 		statuses: debStatuses,
-		pending: pendingDebs,
+		pending: detectedPendingDebs,
 		isChecking: isCheckingDebs,
 		listsUpdatedAt,
 	} = useDebUpdates(debApps);
+	const pendingDebs = useMemo(
+		() => (debEnabled ? detectedPendingDebs : []),
+		[debEnabled, detectedPendingDebs],
+	);
 	// Los .deb son secundarios: se buscan en segundo plano cuando ya terminó
 	// Flatpak, o antes si se abre su pestaña.
-	const canLoadDebs = !isLoadingUpdates || source === "deb";
+	const canLoadDebs = debEnabled && (!isLoadingUpdates || source === "deb");
 	useEffect(() => {
 		if (canLoadDebs) void loadDebApps();
 	}, [canLoadDebs, loadDebApps]);
@@ -537,11 +544,13 @@ export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
 							</Typography>
 
 							{/* Selector de fuente: Flatpak (actual) / Deb */}
-							<SourceToggle
-								value={source}
-								onChange={setSource}
-								updates={{ flatpak: flatpakCount, deb: debCount }}
-							/>
+							{debEnabled && (
+								<SourceToggle
+									value={source}
+									onChange={setSource}
+									updates={{ flatpak: flatpakCount, deb: debCount }}
+								/>
+							)}
 						</Box>
 					</Stack>
 

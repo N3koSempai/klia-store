@@ -13,6 +13,10 @@ import {
 	type ColorBlindMode,
 	useAccessibilityStore,
 } from "../../store/accessibilityStore";
+import {
+	useDebSupportEnabled,
+	useDebSupportStore,
+} from "../../store/debSupportStore";
 import "./Welcome.css";
 import { lines } from "../../theme/tokens";
 
@@ -33,6 +37,9 @@ export function Welcome({ onComplete }: WelcomeProps) {
 		setReducedMotion,
 		setHighContrast,
 	} = useAccessibilityStore();
+	const debEnabled = useDebSupportEnabled();
+	const system = useDebSupportStore((s) => s.system);
+	const setDebPreference = useDebSupportStore((s) => s.setPreference);
 
 	const slides = [
 		{
@@ -228,6 +235,41 @@ export function Welcome({ onComplete }: WelcomeProps) {
 									</Select>
 								</FormControl>
 							</div>
+						</div>
+					</div>
+				)}
+
+				{isLastSlide && system && (
+					<div className="accessibility-panel">
+						<Typography className="a11y-panel-title">
+							{t("settings.packagesSection")}
+						</Typography>
+						<Typography className="a11y-panel-subtitle">
+							{t(`debSupport.detected.${system.family}`, {
+								name: system.name ?? "Linux",
+							})}
+						</Typography>
+
+						<div className="a11y-toggles">
+							<FormControlLabel
+								control={
+									<Switch
+										checked={debEnabled}
+										onChange={(e) => setDebPreference(e.target.checked)}
+										color="primary"
+									/>
+								}
+								label={
+									<span>
+										<span className="a11y-toggle-label">
+											{t("debSupport.label")}
+										</span>
+										<span className="a11y-toggle-desc">
+											{t("debSupport.description")}
+										</span>
+									</span>
+								}
+							/>
 						</div>
 					</div>
 				)}

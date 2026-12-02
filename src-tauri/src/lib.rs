@@ -8,6 +8,7 @@ mod debs;
 mod local_deb;
 mod http;
 mod image_cache;
+mod system_info;
 mod verify;
 
 use serde::Serialize;
@@ -2161,6 +2162,7 @@ pub fn run() {
             initialize_app,
             get_app_data_path,
             get_system_locale,
+            system_info::get_system_info,
             image_cache::get_cache_image_dir,
             image_cache::clear_old_cache,
             image_cache::download_and_cache_image,

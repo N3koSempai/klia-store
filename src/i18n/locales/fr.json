@@ -2,7 +2,8 @@
   "settings": {
     "title": "Paramètres",
     "subtitle": "Personnalisez votre expérience Klia Store",
-    "accessibilitySection": "Accessibilité"
+    "accessibilitySection": "Accessibilité",
+    "packagesSection": "Paquets"
   },
   "about": {
     "title": "À propos de Klia Store",
@@ -608,5 +609,16 @@
     "refresh": "Rechercher les mises à jour Deb",
     "refreshHelp": "Actualise les listes de vos dépôts APT (apt-get update). Demande le mot de passe administrateur et n'installe rien.",
     "listsUpdatedAt": "Listes APT : {{date}}"
+  },
+  "debSupport": {
+    "label": "Prise en charge des paquets .deb",
+    "description": "Gérez, mettez à jour et installez des applications .deb",
+    "detected": {
+      "debian": "Système basé sur Debian/Ubuntu détecté : {{name}}",
+      "unsupported": "{{name}} détecté : ce système n’est pas compatible avec les paquets .deb",
+      "unknown": "Système non reconnu. La prise en charge .deb est activée par défaut"
+    },
+    "disabledTitle": "La prise en charge .deb est désactivée",
+    "disabledMessage": "Activez-la dans les paramètres pour ouvrir des fichiers .deb."
   }
 }
