@@ -18,7 +18,8 @@ export const useDebApps = () => {
 				setDebApps(response.map(toDebAppInfo));
 			} catch (error) {
 				console.error("Error loading deb apps:", error);
-				setDebApps([]);
+				// Fallo silencioso: se conserva la lista anterior, si la había.
+				setDebApps((previous) => previous ?? []);
 			} finally {
 				setIsLoadingDebs(false);
 			}

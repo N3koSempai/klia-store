@@ -23,6 +23,7 @@ import { ExtensionsPopover } from "../../../components/ExtensionsPopover";
 import { OFF_FLATHUB_APPS } from "../../../data/offFlathubApps";
 import type { InstalledAppInfo } from "../../../store/installedAppsStore";
 import { hues, lines, neutral } from "../../../theme/tokens";
+import { type DebUpdateStatus, originHost } from "../../../utils/debUpdates";
 import { DebAppIcon } from "./DebAppIcon";
 
 interface InstalledAppCardProps {
@@ -40,9 +41,10 @@ interface InstalledAppCardProps {
 		appId: string,
 	) => void;
 	// "deb" renders a placeholder icon and hides the flatpak-only actions
-	// (extensions, uninstall); update/release-notes never show because
-	// hasUpdate is false for deb entries.
+	// (extensions, release notes).
 	mode?: "flatpak" | "deb";
+	// Solo modo deb; ausente mientras se comprueba.
+	debStatus?: DebUpdateStatus;
 }
 
 const InstalledAppCardComponent = ({
@@ -56,6 +58,7 @@ const InstalledAppCardComponent = ({
 	onShowReleaseNotes,
 	onDeveloperClick,
 	mode = "flatpak",
+	debStatus,
 }: InstalledAppCardProps) => {
 	const { t } = useTranslation();
 	const [extensionsAnchorEl, setExtensionsAnchorEl] =
@@ -92,7 +95,7 @@ const InstalledAppCardComponent = ({
 			}}
 		>
 			{/* Esquina izquierda: acción informativa (notas de versión). */}
-			{hasUpdate && (
+			{hasUpdate && mode === "flatpak" && (
 				<Box sx={{ position: "absolute", top: 12, left: 12, zIndex: 10 }}>
 					<Tooltip title={t("appDetails.releaseNotes")}>
 						<IconButton
@@ -359,6 +362,27 @@ const InstalledAppCardComponent = ({
 						</Button>
 					)}
 
+					{/* Origen deb, o por qué no se ofrece actualizar. "Sin fuente"
+					    no significa "al día": apt no tiene con qué comparar. */}
+					{debStatus && (
+						<Tooltip title={debStatus.origin ?? t("debUpdates.noSourceHelp")}>
+							<Typography
+								variant="caption"
+								color="text.secondary"
+								noWrap
+								sx={{ px: 0.5 }}
+							>
+								{debStatus.state === "no_source"
+									? t("debUpdates.noSource")
+									: debStatus.state === "held"
+										? t("debUpdates.held")
+										: debStatus.state === "deferred"
+											? t("debUpdates.deferred")
+											: originHost(debStatus.origin ?? "")}
+							</Typography>
+						</Tooltip>
+					)}
+
 					{/* Metadata: ID y Versión */}
 					<Box
 						sx={{
@@ -437,6 +461,7 @@ export const InstalledAppCard = memo(
 			prevProps.isUpdating === nextProps.isUpdating &&
 			prevProps.isUninstalling === nextProps.isUninstalling &&
 			prevProps.mode === nextProps.mode &&
+			prevProps.debStatus === nextProps.debStatus &&
 			prevProps.cardHeight === nextProps.cardHeight
 		);
 	},

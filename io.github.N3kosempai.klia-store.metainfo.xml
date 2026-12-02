@@ -8,7 +8,7 @@
   <description>
     <p>Klia Store is a fast, modern app store for Linux. Browse and install Flatpak apps, keep everything up to date, and stay in control of what runs on your system.</p>
     <ul>
-      <li>Install and update Flatpak apps, all at once or one by one</li>
+      <li>Install and update Flatpak apps, and update your .deb apps too, all at once or only the ones you choose</li>
       <li>See what an app can do before you install it, with a privacy badge for file access, system access, age rating and in-app purchases</li>
       <li>Manage your Flatpak and .deb apps in one place, and choose whether to keep or delete an app's data when you uninstall</li>
       <li>Install and update Klia apps and other apps published on GitHub</li>
@@ -50,6 +50,19 @@
     <binary>klia-store</binary>
   </provides>
   <releases>
+    <release version="2.21.0" date="2026-12-02">
+      <description>
+        <p>Klia Store can now update your .deb apps from the APT repositories you already have configured. It never adds repositories or keys.</p>
+        <ul>
+          <li>Update a single .deb app from its card, or use "Update all" for Flatpak and Deb together and uncheck what you want to leave as it is</li>
+          <li>Review the extra dependencies that would change before confirming; your desktop then asks for the administrator password and your edited configuration files are kept</li>
+          <li>Updates that would remove or downgrade packages, touch held packages or install unauthenticated ones are blocked</li>
+          <li>Each .deb card shows its source, or whether it is held, deferred or has no update source</li>
+          <li>Refresh your APT package lists with "Check for Deb updates", without installing anything</li>
+          <li>Fixed: updating Flatpak system packages no longer risks updating apps you excluded during the security verification</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.20.0" date="2026-11-20">
       <description>
         <p>Klia Store is now available in French, with the whole app translated: menus, app pages, permissions, installs, backups and the .deb review. As with every other language, the store follows your system language automatically, so there is nothing to configure.</p>

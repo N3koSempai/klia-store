@@ -6,6 +6,8 @@ export type AppSource = "flatpak" | "deb";
 interface SourceToggleProps {
 	value: AppSource;
 	onChange: (source: AppSource) => void;
+	/** Actualizaciones pendientes por fuente. */
+	updates?: Record<AppSource, number>;
 }
 
 const SOURCES: Array<{ value: AppSource; label: string }> = [
@@ -13,7 +15,11 @@ const SOURCES: Array<{ value: AppSource; label: string }> = [
 	{ value: "deb", label: "Deb" },
 ];
 
-export const SourceToggle = ({ value, onChange }: SourceToggleProps) => (
+export const SourceToggle = ({
+	value,
+	onChange,
+	updates,
+}: SourceToggleProps) => (
 	<ToggleButtonGroup
 		value={value}
 		exclusive
@@ -50,6 +56,7 @@ export const SourceToggle = ({ value, onChange }: SourceToggleProps) => (
 				}}
 			>
 				{source.label}
+				{!!updates?.[source.value] && ` (${updates[source.value]})`}
 			</ToggleButton>
 		))}
 	</ToggleButtonGroup>

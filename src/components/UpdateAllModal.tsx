@@ -28,7 +28,12 @@ interface UpdateAllModalProps {
 	onClose: () => void;
 	onProceedWithUpdate: (appsToInclude: AppToVerify[]) => void;
 	systemUpdatesCount: number;
+	// Hay trabajo que no pasa por verificación (sistema, GitHub, deb): aunque
+	// se excluyan todas las apps verificables, se puede continuar.
+	hasOtherWork?: boolean;
 	// Update phase props
+	hasDebStep?: boolean;
+	isUpdatingDeb?: boolean;
 	isUpdating?: boolean;
 	updateOutput?: string[];
 	showTerminal?: boolean;
@@ -49,6 +54,9 @@ export const UpdateAllModal = ({
 	onClose,
 	onProceedWithUpdate,
 	systemUpdatesCount,
+	hasOtherWork = false,
+	hasDebStep = false,
+	isUpdatingDeb = false,
 	isUpdating = false,
 	updateOutput = [],
 	showTerminal = false,
@@ -298,12 +306,12 @@ export const UpdateAllModal = ({
 		const appsToInclude = appsToVerifyRef.current.filter(
 			(app) => appStatesRef.current[app.appId]?.decision === "include",
 		);
-		if (appsToInclude.length > 0) {
+		if (appsToInclude.length > 0 || hasOtherWork) {
 			onProceedRef.current(appsToInclude);
 		} else {
 			onClose();
 		}
-	}, [onClose]);
+	}, [onClose, hasOtherWork]);
 
 	// ── Derived stats ──────────────────────────────────────────────────────
 	const stats = useMemo(() => {
@@ -343,6 +351,8 @@ export const UpdateAllModal = ({
 				isUpdatingSystem={isUpdatingSystem}
 				systemUpdateProgress={systemUpdateProgress}
 				systemUpdatesCount={systemUpdatesCount}
+				hasDebStep={hasDebStep}
+				isUpdatingDeb={isUpdatingDeb}
 				updateSuccessCount={updateSuccessCount}
 				updateErrorCount={updateErrorCount}
 			/>
@@ -373,6 +383,7 @@ export const UpdateAllModal = ({
 			completedCount={completedCount}
 			progressPercent={progressPercent}
 			systemUpdatesCount={systemUpdatesCount}
+			hasOtherWork={hasOtherWork}
 			onSetDecision={handleSetDecision}
 			onToggleDetails={handleToggleDetails}
 			onCancelAll={handleCancelAll}

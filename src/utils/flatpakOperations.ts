@@ -233,10 +233,11 @@ export async function updateFlatpakApp(
  * Update system flatpaks (runtimes, extensions, etc.)
  */
 export async function updateSystemFlatpaks(
+	refs: string[],
 	onProgress?: (progress: FlatpakOperationProgress) => void,
 ): Promise<FlatpakOperationResult> {
 	return executeFlatpakOperation(
-		() => invoke("update_system_flatpaks"),
+		() => invoke("update_system_flatpaks", { refs }),
 		onProgress,
 	);
 }

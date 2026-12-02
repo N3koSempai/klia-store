@@ -548,5 +548,43 @@
       "moneyPurchases": "In-app purchases or spending: {{level}}",
       "moneyDonations": "Accepts voluntary donations"
     }
+  },
+  "debUpdates": {
+    "selectTitle": "Choose updates",
+    "selectSubtitle": "Everything is selected. Uncheck what you don't want to update.",
+    "systemRow": "Runtimes and extensions ({{count}})",
+    "updateAll": "Update all ({{count}})",
+    "updateSelected": "Update selected ({{count}})",
+    "planning": "Checking what the Deb packages will change…",
+    "planFailed": "Could not work out what will change.",
+    "blockedHint": "Uncheck Deb packages to continue, or resolve it with your package manager.",
+    "retry": "Retry",
+    "blocked": {
+      "held": "It would change held packages (apt-mark hold).",
+      "removals": "It requires removing packages, so kliaStore will not run it.",
+      "downgrade": "It requires installing older versions, so kliaStore will not run it.",
+      "unauthenticated": "Some packages have signatures that cannot be verified.",
+      "apt_error": "APT cannot resolve this update.",
+      "stale": "The available versions changed or APT cannot apply them. Check for updates again."
+    },
+    "passwordNote": "Deb packages will ask for the administrator password. Your configuration is kept.",
+    "dependencies": "Dependencies that also change: {{count}}",
+    "newPackage": "new",
+    "continue": "Continue",
+    "packages": "Deb packages",
+    "applying": "Updating Deb packages…",
+    "applied": "Deb packages updated.",
+    "applyingUpdates": "Applying updates",
+    "errorPlanChanged": "The changes no longer match what you reviewed. Nothing was installed; try again.",
+    "errorBusy": "An APT operation is already running.",
+    "errorAuth": "Administrator authorization was not granted (code {{code}}).",
+    "errorGeneric": "APT finished with an error (code {{code}}).",
+    "noSource": "No update source",
+    "noSourceHelp": "No configured repository offers this package, so APT cannot tell whether it is outdated.",
+    "held": "Held with apt-mark hold",
+    "deferred": "Phased rollout: deferred for now",
+    "refresh": "Check for Deb updates",
+    "refreshHelp": "Refreshes the lists of your APT repositories (apt-get update). Asks for the administrator password and installs nothing.",
+    "listsUpdatedAt": "APT lists: {{date}}"
   }
 }

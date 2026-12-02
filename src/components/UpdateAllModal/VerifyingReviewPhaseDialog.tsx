@@ -34,6 +34,7 @@ interface VerifyingReviewPhaseDialogProps {
 	completedCount: number;
 	progressPercent: number;
 	systemUpdatesCount: number;
+	hasOtherWork: boolean;
 	onSetDecision: (appId: string, decision: "include" | "exclude") => void;
 	onToggleDetails: (appId: string) => void;
 	onCancelAll: () => void;
@@ -52,6 +53,7 @@ export const VerifyingReviewPhaseDialog = memo(
 		completedCount,
 		progressPercent,
 		systemUpdatesCount,
+		hasOtherWork,
 		onSetDecision,
 		onToggleDetails,
 		onCancelAll,
@@ -269,18 +271,20 @@ export const VerifyingReviewPhaseDialog = memo(
 							{t("myApps.verificationCancelAll")}
 						</Button>
 
-						{!isVerifyingPhase && stats.included > 0 && (
+						{!isVerifyingPhase && (stats.included > 0 || hasOtherWork) && (
 							<Button
 								size="small"
 								variant="contained"
 								color="success"
 								onClick={onProceedFromReview}
 							>
-								{stats.included === 1
-									? t("myApps.updateAllCount", { count: stats.included })
-									: t("myApps.updateAllCount_plural", {
-											count: stats.included,
-										})}
+								{stats.included === 0
+									? t("debUpdates.continue")
+									: stats.included === 1
+										? t("myApps.updateAllCount", { count: stats.included })
+										: t("myApps.updateAllCount_plural", {
+												count: stats.included,
+											})}
 							</Button>
 						)}
 					</Box>

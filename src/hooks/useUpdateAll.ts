@@ -1,13 +1,20 @@
 import { useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { InstalledAppInfo } from "../store/installedAppsStore";
 import { useInstalledAppsStore } from "../store/installedAppsStore";
 import { dbCacheManager } from "../utils/dbCache";
+import { applyDebUpdates, debFailureKey } from "../utils/debOperations";
+import {
+	type DebPlanChange,
+	type DebTarget,
+	selectSystemRefs,
+} from "../utils/debUpdates";
 import {
 	updateFlatpakApp,
 	updateSystemFlatpaks,
 } from "../utils/flatpakOperations";
 import { resolveGithubRepoForUpdate } from "../utils/githubReleaseApps";
-import { checkAvailableUpdates } from "../utils/updateChecker";
+import { fetchAvailableUpdates } from "../utils/updateChecker";
 
 interface UpdateAllProgress {
 	totalApps: number;
@@ -21,11 +28,19 @@ interface UpdateSummary {
 	errorCount: number;
 }
 
+export interface DebBatch {
+	targets: DebTarget[];
+	/** Plan que el usuario revisó; el backend aborta si ya no coincide. */
+	changes: DebPlanChange[];
+}
+
 interface UseUpdateAllReturn {
 	updateAll: (
 		appsToUpdate: InstalledAppInfo[],
 		systemUpdatesCount: number,
+		deb?: DebBatch | null,
 	) => Promise<void>;
+	isUpdatingDeb: boolean;
 	isUpdatingAll: boolean;
 	updateAllProgress: UpdateAllProgress;
 	updateAllOutput: string[];
@@ -37,6 +52,8 @@ interface UseUpdateAllReturn {
 }
 
 export function useUpdateAll(onComplete?: () => void): UseUpdateAllReturn {
+	const { t } = useTranslation();
+	const [isUpdatingDeb, setIsUpdatingDeb] = useState(false);
 	const getUpdateInfo = useInstalledAppsStore((state) => state.getUpdateInfo);
 	const clearAvailableUpdate = useInstalledAppsStore(
 		(state) => state.clearAvailableUpdate,
@@ -59,8 +76,16 @@ export function useUpdateAll(onComplete?: () => void): UseUpdateAllReturn {
 	);
 
 	const updateAll = useCallback(
-		async (appsToUpdate: InstalledAppInfo[], initialSystemUpdates: number) => {
-			if (appsToUpdate.length === 0 && initialSystemUpdates === 0) return;
+		async (
+			appsToUpdate: InstalledAppInfo[],
+			initialSystemUpdates: number,
+			deb: DebBatch | null = null,
+		) => {
+			if (appsToUpdate.length === 0 && initialSystemUpdates === 0 && !deb) {
+				return;
+			}
+			// El lote deb es un paso más del progreso general.
+			const debSteps = deb ? 1 : 0;
 
 			setIsUpdatingAll(true);
 			setUpdateAllOutput([]);
@@ -75,6 +100,34 @@ export function useUpdateAll(onComplete?: () => void): UseUpdateAllReturn {
 
 			let errorCount = 0;
 			const successfullyUpdatedAppIds: string[] = [];
+			let debSuccessCount = 0;
+
+			// Los .deb van primero: la contraseña se pide justo tras confirmar,
+			// con el plan recién revisado, y no al final de una espera larga.
+			if (deb) {
+				setIsUpdatingDeb(true);
+				setUpdateAllOutput([t("debUpdates.applying")]);
+				const result = await applyDebUpdates(deb.targets, deb.changes, (line) =>
+					setUpdateAllOutput((prev) => [...prev, line]),
+				);
+				if (result.exitCode === 0) {
+					debSuccessCount = deb.targets.length;
+					setUpdateAllOutput((prev) => [
+						...prev,
+						"",
+						`✓ ${t("debUpdates.applied")}`,
+					]);
+				} else {
+					errorCount++;
+					setUpdateAllOutput((prev) => [
+						...prev,
+						"",
+						`✗ ${t(debFailureKey(result), { code: result.exitCode })}`,
+					]);
+				}
+				setUpdateAllProgress((prev) => ({ ...prev, currentAppIndex: 1 }));
+				setIsUpdatingDeb(false);
+			}
 
 			// ===== PHASE 1: Update user apps =====
 			for (let i = 0; i < appsToUpdate.length; i++) {
@@ -83,7 +136,7 @@ export function useUpdateAll(onComplete?: () => void): UseUpdateAllReturn {
 				// Update progress for current app
 				setUpdateAllProgress({
 					totalApps: appsToUpdate.length,
-					currentAppIndex: i,
+					currentAppIndex: debSteps + i,
 					currentAppName: app.name,
 					currentAppProgress: 0,
 				});
@@ -143,7 +196,7 @@ export function useUpdateAll(onComplete?: () => void): UseUpdateAllReturn {
 				// Mark this app as complete
 				setUpdateAllProgress({
 					totalApps: appsToUpdate.length,
-					currentAppIndex: i + 1,
+					currentAppIndex: debSteps + i + 1,
 					currentAppName: app.name,
 					currentAppProgress: 100,
 				});
@@ -151,30 +204,36 @@ export function useUpdateAll(onComplete?: () => void): UseUpdateAllReturn {
 
 			// ===== PHASE 2: Update system packages =====
 			if (initialSystemUpdates > 0) {
-				let currentSystemUpdates = initialSystemUpdates;
-
-				// Recheck system updates if we updated user apps
-				// (some runtimes might have been updated as dependencies)
-				if (appsToUpdate.length > 0) {
-					const updates = await checkAvailableUpdates();
-					const currentUserAppUpdates = appsToUpdate.filter((app) =>
-						updates.some((u) => u.appId === app.appId),
-					).length;
-					currentSystemUpdates = updates.length - currentUserAppUpdates;
-					setSystemUpdatesCount(currentSystemUpdates);
-				}
-
-				if (currentSystemUpdates > 0) {
-					setIsUpdatingSystem(true);
-					setSystemUpdateProgress(0);
-					setUpdateAllOutput((prev) => [
+				const finishSystemStep = () =>
+					setUpdateAllProgress((prev) => ({
 						...prev,
-						"",
-						`Actualizando ${currentSystemUpdates} paquete(s) del sistema (runtimes, extensiones, etc.)...`,
-					]);
+						currentAppIndex: debSteps + prev.totalApps + 1,
+					}));
 
-					try {
-						const result = await updateSystemFlatpaks((progress) => {
+				try {
+					// Se vuelve a consultar (algunos runtimes pueden haber llegado
+					// como dependencias) y se piden por nombre: nunca un
+					// `flatpak update` global, que incluiría las apps excluidas.
+					const refs = selectSystemRefs(
+						await fetchAvailableUpdates(),
+						new Set(
+							useInstalledAppsStore
+								.getState()
+								.installedAppsInfo.map((a) => a.appId),
+						),
+					);
+					setSystemUpdatesCount(refs.length);
+					setIsUpdatingSystem(true);
+
+					if (refs.length > 0) {
+						setSystemUpdateProgress(0);
+						setUpdateAllOutput((prev) => [
+							...prev,
+							"",
+							`Actualizando ${refs.length} paquete(s) del sistema (runtimes, extensiones, etc.)...`,
+						]);
+
+						const result = await updateSystemFlatpaks(refs, (progress) => {
 							// Update progress bar
 							setSystemUpdateProgress(progress.progress ?? 0);
 
@@ -197,36 +256,27 @@ export function useUpdateAll(onComplete?: () => void): UseUpdateAllReturn {
 								`✗ Error al actualizar paquetes del sistema (código: ${result.exitCode})`,
 							]);
 						}
-					} catch (error) {
-						errorCount++;
+					} else {
+						// All system updates were already installed during user app updates
+						setSystemUpdateProgress(100);
 						setUpdateAllOutput((prev) => [
 							...prev,
 							"",
-							`✗ Error al actualizar paquetes del sistema: ${error}`,
+							"✓ Los paquetes del sistema ya fueron actualizados como dependencias",
 						]);
 					}
-
-					// Mark system updates as complete
-					setUpdateAllProgress((prev) => ({
-						...prev,
-						currentAppIndex: prev.totalApps + 1,
-					}));
-					setIsUpdatingSystem(false);
-				} else {
-					// All system updates were already installed during user app updates
-					setIsUpdatingSystem(true);
-					setSystemUpdateProgress(100);
+				} catch (error) {
+					errorCount++;
 					setUpdateAllOutput((prev) => [
 						...prev,
 						"",
-						"✓ Los paquetes del sistema ya fueron actualizados como dependencias",
+						`✗ Error al actualizar paquetes del sistema: ${error}`,
 					]);
-					setUpdateAllProgress((prev) => ({
-						...prev,
-						currentAppIndex: prev.totalApps + 1,
-					}));
-					setIsUpdatingSystem(false);
 				}
+
+				// Mark system updates as complete
+				finishSystemStep();
+				setIsUpdatingSystem(false);
 			}
 
 			// Mark permissions as outdated for successfully updated apps
@@ -245,7 +295,7 @@ export function useUpdateAll(onComplete?: () => void): UseUpdateAllReturn {
 
 			// ===== PHASE 3: Complete =====
 			setUpdateSummary({
-				successCount: successfullyUpdatedAppIds.length,
+				successCount: successfullyUpdatedAppIds.length + debSuccessCount,
 				errorCount,
 			});
 			setIsUpdatingAll(false);
@@ -268,7 +318,7 @@ export function useUpdateAll(onComplete?: () => void): UseUpdateAllReturn {
 				onComplete();
 			}
 		},
-		[onComplete, getUpdateInfo, clearAvailableUpdate],
+		[onComplete, getUpdateInfo, clearAvailableUpdate, t],
 	);
 
 	const clearUpdateAll = useCallback(() => {
@@ -286,6 +336,7 @@ export function useUpdateAll(onComplete?: () => void): UseUpdateAllReturn {
 	return {
 		updateAll,
 		isUpdatingAll,
+		isUpdatingDeb,
 		updateAllProgress,
 		updateAllOutput,
 		systemUpdatesCount,

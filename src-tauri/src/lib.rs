@@ -3,6 +3,7 @@ mod macros;
 mod backup;
 mod donations;
 mod analytics;
+mod deb_updates;
 mod debs;
 mod local_deb;
 mod http;
@@ -890,8 +891,41 @@ async fn update_flatpak(app: tauri::AppHandle, app_id: String) -> Result<(), Str
     Ok(())
 }
 
+/// A runtime or extension ref as `id` or `id//branch`. The leading character
+/// check keeps a ref from ever being read as a flatpak option.
+fn is_valid_flatpak_update_ref(reference: &str) -> bool {
+    let (id, branch) = match reference.split_once("//") {
+        Some((id, branch)) => (id, Some(branch)),
+        None => (reference, None),
+    };
+    let valid = |part: &str| {
+        part.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_')
+            && part
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
+    };
+    valid(id) && branch.map_or(true, valid)
+}
+
+/// `flatpak update` arguments for an explicit list of refs. An empty list is
+/// rejected: `flatpak update -y` on its own updates everything, including apps
+/// the user (or the security verification) excluded.
+fn system_update_args(refs: &[String]) -> Result<Vec<String>, String> {
+    if refs.is_empty() {
+        return Err("No refs to update".to_string());
+    }
+    if let Some(bad) = refs.iter().find(|r| !is_valid_flatpak_update_ref(r)) {
+        return Err(format!("Invalid ref: {bad}"));
+    }
+    let mut args = vec!["update".to_string(), "-y".to_string()];
+    args.extend_from_slice(refs);
+    Ok(args)
+}
+
 #[tauri::command]
-async fn update_system_flatpaks(app: tauri::AppHandle) -> Result<(), String> {
+async fn update_system_flatpaks(app: tauri::AppHandle, refs: Vec<String>) -> Result<(), String> {
+    let update_args = system_update_args(&refs)?;
+
     app.emit(
         "install-output",
         "Iniciando actualización de paquetes del sistema...",
@@ -907,14 +941,14 @@ async fn update_system_flatpaks(app: tauri::AppHandle) -> Result<(), String> {
         // Inside flatpak, use flatpak-spawn to execute on the host
         shell
             .command("flatpak-spawn")
-            .args(["--host", "flatpak", "update", "-y"])
+            .args(["--host".to_string(), "flatpak".to_string()].into_iter().chain(update_args))
             .spawn()
             .map_err(|e| format!("Failed to spawn flatpak-spawn: {}", e))?
     } else {
         // Outside flatpak, use flatpak directly
         shell
             .command("flatpak")
-            .args(["update", "-y"])
+            .args(update_args)
             .spawn()
             .map_err(|e| format!("Failed to spawn flatpak: {}", e))?
     };
@@ -2137,6 +2171,10 @@ pub fn run() {
             debs::get_installed_debs,
             debs::cache_deb_icon,
             debs::uninstall_deb_package,
+            deb_updates::get_deb_updates,
+            deb_updates::plan_deb_updates,
+            deb_updates::apply_deb_updates,
+            deb_updates::refresh_deb_sources,
             local_deb::inspect_local_deb,
             local_deb::check_local_deb_dependencies,
             local_deb::install_local_deb,
@@ -2176,6 +2214,19 @@ pub fn run() {
 #[cfg(test)]
 mod helper_tests {
     use super::*;
+
+    #[test]
+    fn system_update_never_runs_without_explicit_refs() {
+        let refs = |list: &[&str]| list.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert!(system_update_args(&[]).is_err());
+        for bad in ["", "-y", "--all", "a b", "org.x//", "org.x//-1", "org.x;id"] {
+            assert!(system_update_args(&refs(&[bad])).is_err(), "{bad}");
+        }
+        assert_eq!(
+            system_update_args(&refs(&["org.gnome.Platform//51", "org.x.Locale"])).unwrap(),
+            ["update", "-y", "org.gnome.Platform//51", "org.x.Locale"]
+        );
+    }
 
     #[test]
     fn parses_flatpak_sizes_with_locale_separators() {

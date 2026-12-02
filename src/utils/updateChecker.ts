@@ -12,6 +12,21 @@ interface UpdateAvailableRust {
 	branch: string;
 }
 
+/** Like `checkAvailableUpdates`, but a failed check throws. */
+export const fetchAvailableUpdates = async (): Promise<
+	UpdateAvailableInfo[]
+> => {
+	const updates = await invoke<UpdateAvailableRust[]>("get_available_updates");
+
+	// Convert from Rust format to TypeScript format
+	return updates.map((update) => ({
+		appId: update.app_id,
+		newVersion: update.new_version,
+		branch: update.branch,
+		source: "flathub" as const,
+	}));
+};
+
 /**
  * Checks for available updates for installed Flatpak applications
  * @returns Promise with array of available updates
@@ -21,18 +36,7 @@ export const checkAvailableUpdates = async (): Promise<
 > => {
 	const startedAt = Date.now();
 	try {
-		const updates = await invoke<UpdateAvailableRust[]>(
-			"get_available_updates",
-		);
-
-		// Convert from Rust format to TypeScript format
-		const updatesInfo: UpdateAvailableInfo[] = updates.map((update) => ({
-			appId: update.app_id,
-			newVersion: update.new_version,
-			branch: update.branch,
-			source: "flathub" as const,
-		}));
-
+		const updatesInfo = await fetchAvailableUpdates();
 		reportNetworkSuccess(startedAt);
 		return updatesInfo;
 	} catch (error) {

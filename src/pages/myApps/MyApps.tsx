@@ -1,5 +1,6 @@
 import ArrowBack from "@mui/icons-material/ArrowBack";
 import InfoOutlined from "@mui/icons-material/InfoOutlined";
+import Refresh from "@mui/icons-material/Refresh";
 import SystemUpdateAlt from "@mui/icons-material/SystemUpdateAlt";
 import {
 	alpha,
@@ -12,6 +13,7 @@ import {
 	DialogContent,
 	IconButton,
 	Stack,
+	Tooltip,
 	Typography,
 	useTheme,
 } from "@mui/material";
@@ -21,6 +23,11 @@ import { ReleaseNotesModal } from "../../components/ReleaseNotesModal";
 import { Terminal } from "../../components/Terminal";
 import { UninstallDialog } from "../../components/UninstallDialog";
 import { UpdateAllModal } from "../../components/UpdateAllModal";
+import {
+	type SelectableUpdate,
+	type UpdateSelection,
+	UpdateSelectionDialog,
+} from "../../components/UpdateSelectionDialog";
 import { useAppVerification } from "../../hooks/useAppVerification";
 import { useUninstallApp } from "../../hooks/useUninstallApp";
 import { useUpdateAll } from "../../hooks/useUpdateAll";
@@ -28,6 +35,8 @@ import { useUpdateApp } from "../../hooks/useUpdateApp";
 import { refreshInstalledPackages } from "../../services/installedPackages";
 import { useInstalledAppsStore } from "../../store/installedAppsStore";
 import { brand, hues, lines, neutral, status } from "../../theme/tokens";
+import { debFailureKey, refreshDebSources } from "../../utils/debOperations";
+import { type DebUpdateStatus, originHost } from "../../utils/debUpdates";
 import { resolveGithubRepoForUpdate } from "../../utils/githubReleaseApps";
 import { sortDebApps, sortInstalledApps } from "../../utils/installedApps";
 import { checkAvailableUpdates } from "../../utils/updateChecker";
@@ -35,6 +44,7 @@ import { AppCardWrapper } from "./components/AppCardWrapper";
 import { InstalledAppCard } from "./components/InstalledAppCard";
 import { SourceToggle } from "./components/SourceToggle";
 import { useDebApps } from "./hooks/useDebApps";
+import { useDebUpdates } from "./hooks/useDebUpdates";
 
 interface MyAppsProps {
 	onBack: () => void;
@@ -46,7 +56,7 @@ interface MyAppsProps {
 }
 
 export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const theme = useTheme();
 
 	// Access store state directly to ensure reactivity
@@ -79,6 +89,30 @@ export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
 	// Fuente activa: "flatpak" (comportamiento actual) o "deb" (apps .deb).
 	const [source, setSource] = useState<"flatpak" | "deb">("flatpak");
 	const { debApps, isLoadingDebs, loadDebApps } = useDebApps();
+	const {
+		statuses: debStatuses,
+		pending: pendingDebs,
+		isChecking: isCheckingDebs,
+		listsUpdatedAt,
+	} = useDebUpdates(debApps);
+	// Los .deb son secundarios: se buscan en segundo plano cuando ya terminó
+	// Flatpak, o antes si se abre su pestaña.
+	const canLoadDebs = !isLoadingUpdates || source === "deb";
+	useEffect(() => {
+		if (canLoadDebs) void loadDebApps();
+	}, [canLoadDebs, loadDebApps]);
+
+	// Diálogo de selección: "all" o un solo paquete deb (botón de su tarjeta).
+	const [selectionScope, setSelectionScope] = useState<
+		"all" | { deb: string } | null
+	>(null);
+	// Lo elegido para la ejecución en curso; null = flujo Flatpak completo.
+	const [selection, setSelection] = useState<UpdateSelection | null>(null);
+	const updateRunningRef = useRef(false);
+
+	// Refresco de listas APT (apt-get update vía polkit).
+	const [refreshOutput, setRefreshOutput] = useState<string[] | null>(null);
+	const [isRefreshingSources, setIsRefreshingSources] = useState(false);
 
 	// Fixed card height for consistent rendering
 	const CARD_HEIGHT = 340;
@@ -112,6 +146,7 @@ export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
 	const {
 		updateAll,
 		isUpdatingAll,
+		isUpdatingDeb,
 		updateAllProgress,
 		updateAllOutput,
 		systemUpdatesCount: _systemUpdatesCount,
@@ -265,27 +300,76 @@ export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
 	}, [clearUninstall, source, loadDebApps]);
 
 	const handleUpdateAll = useCallback(() => {
+		// Con .deb pendientes primero se elige; sin ellos, el flujo de siempre.
+		if (pendingDebs.length > 0) {
+			setSelectionScope("all");
+			return;
+		}
+		setSelection(null);
+		setUpdateAllModalOpen(true);
+	}, [pendingDebs]);
+
+	const handleConfirmSelection = useCallback((chosen: UpdateSelection) => {
+		setSelectionScope(null);
+		setSelection(chosen);
 		setUpdateAllModalOpen(true);
 	}, []);
 
+	const handleUpdateDeb = useCallback((packageName: string) => {
+		setSelectionScope({ deb: packageName });
+	}, []);
+
+	const handleRefreshSources = useCallback(async () => {
+		setIsRefreshingSources(true);
+		setRefreshOutput([]);
+		const result = await refreshDebSources((line) =>
+			setRefreshOutput((prev) => [...(prev ?? []), line]),
+		);
+		setRefreshOutput((prev) => [
+			...(prev ?? []),
+			"",
+			result.exitCode === 0
+				? `✓ ${t("myApps.listUpdated")}`
+				: `✗ ${t(debFailureKey(result), { code: result.exitCode })}`,
+		]);
+		setIsRefreshingSources(false);
+		void loadDebApps(true);
+	}, [loadDebApps, t]);
+
+	const isSelected = useCallback(
+		(appId: string) => selection?.flatpakIds.has(appId) ?? true,
+		[selection],
+	);
+	const includeSystem = selection?.includeSystem ?? true;
+
 	const executeUpdateAll = useCallback(
 		async (appsToInclude: Array<{ appId: string; appName: string }>) => {
+			if (updateRunningRef.current) return;
 			// Las apps de GitHub no se verifican (ver isGithubUpdate), así que no
-			// llegan en appsToInclude pero siempre se actualizan.
+			// llegan en appsToInclude; se actualizan si siguen seleccionadas.
 			const appsToUpdate = installedApps.filter(
 				(app) =>
 					appsToInclude.some((a) => a.appId === app.appId) ||
-					(hasUpdate(app.appId) && isGithubUpdate(app.appId)),
+					(isSelected(app.appId) &&
+						hasUpdate(app.appId) &&
+						isGithubUpdate(app.appId)),
 			);
-			const initialSystemUpdates = Math.max(
-				0,
-				updateCount - appsToUpdate.length,
-			);
+			// Las apps excluidas no cuentan como actualizaciones del sistema.
+			const systemCount = includeSystem
+				? Math.max(
+						0,
+						updateCount -
+							installedApps.filter((app) => hasUpdate(app.appId)).length,
+					)
+				: 0;
 
-			if (appsToUpdate.length === 0 && initialSystemUpdates === 0) return;
-
-			await updateAll(appsToUpdate, initialSystemUpdates);
-			await reloadAvailableUpdates();
+			updateRunningRef.current = true;
+			try {
+				await updateAll(appsToUpdate, systemCount, selection?.deb);
+				await reloadAvailableUpdates();
+			} finally {
+				updateRunningRef.current = false;
+			}
 		},
 		[
 			installedApps,
@@ -294,6 +378,9 @@ export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
 			reloadAvailableUpdates,
 			hasUpdate,
 			isGithubUpdate,
+			isSelected,
+			includeSystem,
+			selection,
 		],
 	);
 
@@ -301,11 +388,13 @@ export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
 		setUpdateAllModalOpen(false);
 		setShowUpdateAllTerminal(false);
 		clearUpdateAll();
+		if (selection?.deb) void loadDebApps(true);
+		setSelection(null);
 		// Reload updates to refresh the button state
 		setIsReloadingUpdates(true);
 		await reloadAvailableUpdates();
 		setIsReloadingUpdates(false);
-	}, [clearUpdateAll, reloadAvailableUpdates]);
+	}, [clearUpdateAll, reloadAvailableUpdates, selection, loadDebApps]);
 
 	const handleToggleUpdateAllTerminal = useCallback(() => {
 		setShowUpdateAllTerminal((prev) => !prev);
@@ -328,8 +417,16 @@ export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
 		[installedApps, availableUpdates, isLoadingUpdates],
 	);
 
-	// Apps .deb: solo orden alfabético, sin lógica de actualizaciones.
-	const sortedDebApps = useMemo(() => sortDebApps(debApps ?? []), [debApps]);
+	// Apps .deb: primero las que tienen actualización, luego alfabético.
+	const sortedDebApps = useMemo(
+		() =>
+			sortInstalledApps(
+				sortDebApps(debApps ?? []),
+				Object.fromEntries(pendingDebs.map((d) => [d.package, d])),
+				false,
+			),
+		[debApps, pendingDebs],
+	);
 
 	// Updates that aren't for a user-installed app (runtimes, extensions...).
 	const systemUpdates = useMemo(
@@ -341,6 +438,24 @@ export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
 			),
 		[updateCount, installedApps, availableUpdates],
 	);
+
+	// Todo lo actualizable, de ambas fuentes.
+	const flatpakCount = updateCount;
+	const debCount = pendingDebs.length;
+	const totalUpdateCount = flatpakCount + debCount;
+	// Deb no cuenta aquí: nunca bloquea "Actualizar todo". Sus actualizaciones
+	// se suman cuando llegan.
+	const isCheckingFlatpak = isReloadingUpdates || isLoadingUpdates;
+	const showUpdateAll = totalUpdateCount > 0 || isLoadingUpdates;
+
+	const toSelectableDeb = (status: DebUpdateStatus): SelectableUpdate => ({
+		id: status.package,
+		name:
+			debApps?.find((a) => a.appId === status.package)?.name ?? status.package,
+		from: status.installed_version,
+		to: status.candidate_version,
+		detail: status.origin ? originHost(status.origin) : undefined,
+	});
 
 	const displayedCount =
 		source === "deb" ? (debApps?.length ?? 0) : installedApps.length;
@@ -424,57 +539,62 @@ export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
 							{/* Selector de fuente: Flatpak (actual) / Deb */}
 							<SourceToggle
 								value={source}
-								onChange={(newSource) => {
-									setSource(newSource);
-									if (newSource === "deb") void loadDebApps();
-								}}
+								onChange={setSource}
+								updates={{ flatpak: flatpakCount, deb: debCount }}
 							/>
 						</Box>
 					</Stack>
 
 					{/* DERECHA: Botón de Actualizar y Texto de Sistema */}
-					{source === "flatpak" && (updateCount > 0 || isLoadingUpdates) && (
-						<Stack alignItems={{ xs: "flex-start", md: "flex-end" }}>
-							<Button
-								variant="contained"
-								onClick={handleUpdateAll}
-								startIcon={
-									isReloadingUpdates || isLoadingUpdates ? (
-										<CircularProgress size={20} color="inherit" />
-									) : (
-										<SystemUpdateAlt />
-									)
-								}
-								disabled={
-									isUpdatingAll || isReloadingUpdates || isLoadingUpdates
-								}
-								size="large"
-								sx={{
-									px: 3,
-									py: 1,
-									borderRadius: 2,
-									textTransform: "none",
-									fontSize: "1rem",
-									fontWeight: 600,
-									boxShadow: `0 4px 14px ${alpha(theme.palette.primary.main, 0.4)}`,
-									background: `linear-gradient(45deg, ${theme.palette.primary.main}, ${theme.palette.info.main})`,
-								}}
-							>
-								{isReloadingUpdates || isLoadingUpdates
-									? t("myApps.checkingUpdates")
-									: updateCount === 1
-										? t("myApps.updateAllCount", { count: updateCount })
-										: t("myApps.updateAllCount_plural", { count: updateCount })}
-							</Button>
+					{(showUpdateAll || source === "deb") && (
+						<Stack
+							alignItems={{ xs: "flex-start", md: "flex-end" }}
+							spacing={1}
+						>
+							{showUpdateAll && (
+								<Button
+									variant="contained"
+									onClick={handleUpdateAll}
+									startIcon={
+										isCheckingFlatpak ? (
+											<CircularProgress size={20} color="inherit" />
+										) : (
+											<SystemUpdateAlt />
+										)
+									}
+									disabled={
+										isUpdatingAll || isRefreshingSources || isCheckingFlatpak
+									}
+									size="large"
+									sx={{
+										px: 3,
+										py: 1,
+										borderRadius: 2,
+										textTransform: "none",
+										fontSize: "1rem",
+										fontWeight: 600,
+										boxShadow: `0 4px 14px ${alpha(theme.palette.primary.main, 0.4)}`,
+										background: `linear-gradient(45deg, ${theme.palette.primary.main}, ${theme.palette.info.main})`,
+									}}
+								>
+									{isCheckingFlatpak
+										? t("myApps.checkingUpdates")
+										: debCount > 0
+											? // La elipsis avisa de que falta un paso: elegir.
+												`${t("debUpdates.updateAll", { count: totalUpdateCount })}…`
+											: totalUpdateCount === 1
+												? t("myApps.updateAllCount", {
+														count: totalUpdateCount,
+													})
+												: t("myApps.updateAllCount_plural", {
+														count: totalUpdateCount,
+													})}
+								</Button>
+							)}
 
 							{/* El texto explicativo debajo del botón */}
-							{systemUpdates > 0 && (
-								<Stack
-									direction="row"
-									alignItems="center"
-									spacing={0.5}
-									sx={{ mt: 1, mr: 0.5 }}
-								>
+							{showUpdateAll && (debCount > 0 || systemUpdates > 0) && (
+								<Stack direction="row" alignItems="center" spacing={0.5}>
 									<InfoOutlined
 										sx={{ fontSize: 14, color: "text.secondary" }}
 									/>
@@ -482,9 +602,45 @@ export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
 										variant="caption"
 										sx={{ color: "text.secondary", fontWeight: 500 }}
 									>
-										{t("myApps.systemUpdates", { count: systemUpdates })}
+										{[
+											debCount > 0 &&
+												`Flatpak ${flatpakCount} · Deb ${debCount}`,
+											systemUpdates > 0 &&
+												t("myApps.systemUpdates", { count: systemUpdates }),
+										]
+											.filter(Boolean)
+											.join(" · ")}
 									</Typography>
 								</Stack>
+							)}
+
+							{source === "deb" && (
+								<>
+									<Tooltip title={t("debUpdates.refreshHelp")}>
+										<span>
+											<Button
+												variant="outlined"
+												color="neutral"
+												startIcon={<Refresh />}
+												onClick={handleRefreshSources}
+												disabled={
+													isUpdatingAll || isRefreshingSources || isCheckingDebs
+												}
+											>
+												{t("debUpdates.refresh")}
+											</Button>
+										</span>
+									</Tooltip>
+									{listsUpdatedAt !== null && (
+										<Typography variant="caption" color="text.secondary">
+											{t("debUpdates.listsUpdatedAt", {
+												date: new Date(listsUpdatedAt * 1000).toLocaleString(
+													i18n.language,
+												),
+											})}
+										</Typography>
+									)}
+								</>
 							)}
 						</Stack>
 					)}
@@ -516,13 +672,14 @@ export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
 								<InstalledAppCard
 									key={app.instanceId}
 									app={app}
-									hasUpdate={false}
-									isUpdating={false}
+									hasUpdate={debStatuses[app.appId]?.state === "update"}
+									isUpdating={isUpdatingAll}
+									debStatus={debStatuses[app.appId]}
 									isUninstalling={
 										isUninstalling && uninstallingApp === app.appId
 									}
 									cardHeight={CARD_HEIGHT}
-									onUpdate={() => {}}
+									onUpdate={() => handleUpdateDeb(app.appId)}
 									onUninstall={() => handleUninstallDeb(app.appId)}
 									onShowReleaseNotes={() => {}}
 									mode="deb"
@@ -1080,21 +1237,93 @@ export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
 					</DialogContent>
 				</Dialog>
 
+				{selectionScope !== null && (
+					<UpdateSelectionDialog
+						flatpakApps={
+							selectionScope === "all"
+								? installedApps
+										.filter((app) => hasUpdate(app.appId))
+										.map((app) => ({
+											id: app.appId,
+											name: app.name,
+											from: app.version,
+											to: getUpdateInfo(app.appId)?.newVersion || undefined,
+										}))
+								: []
+						}
+						systemCount={
+							selectionScope === "all" ? Math.max(0, systemUpdates) : 0
+						}
+						debUpdates={pendingDebs
+							.filter(
+								(d) =>
+									selectionScope === "all" || d.package === selectionScope.deb,
+							)
+							.map(toSelectableDeb)}
+						onCancel={() => setSelectionScope(null)}
+						onConfirm={handleConfirmSelection}
+					/>
+				)}
+
+				{/* Salida de apt-get update */}
+				<Dialog
+					open={refreshOutput !== null}
+					onClose={
+						!isRefreshingSources ? () => setRefreshOutput(null) : undefined
+					}
+					maxWidth="md"
+					fullWidth
+				>
+					<DialogContent>
+						<Typography variant="h6" gutterBottom>
+							{t("debUpdates.refresh")}
+						</Typography>
+						<Terminal
+							output={refreshOutput ?? []}
+							title={t("terminal.title")}
+							isRunning={isRefreshingSources}
+						/>
+						{!isRefreshingSources && (
+							<Box sx={{ display: "flex", justifyContent: "flex-end", mt: 2 }}>
+								<Button
+									variant="contained"
+									onClick={() => setRefreshOutput(null)}
+								>
+									{t("myApps.closeButton")}
+								</Button>
+							</Box>
+						)}
+					</DialogContent>
+				</Dialog>
+
 				{/* Update All Modal */}
 				<UpdateAllModal
 					open={updateAllModalOpen}
 					appsToVerify={installedApps
-						.filter((app) => hasUpdate(app.appId) && !isGithubUpdate(app.appId))
+						.filter(
+							(app) =>
+								isSelected(app.appId) &&
+								hasUpdate(app.appId) &&
+								!isGithubUpdate(app.appId),
+						)
 						.map((app) => ({ appId: app.appId, appName: app.name }))}
 					onClose={handleCloseUpdateAllModal}
 					onProceedWithUpdate={executeUpdateAll}
-					systemUpdatesCount={Math.max(
-						0,
-						updateCount -
-							installedApps.filter((app) => hasUpdate(app.appId)).length,
-					)}
+					systemUpdatesCount={includeSystem ? Math.max(0, systemUpdates) : 0}
+					hasOtherWork={
+						!!selection?.deb ||
+						(includeSystem && systemUpdates > 0) ||
+						installedApps.some(
+							(app) =>
+								isSelected(app.appId) &&
+								hasUpdate(app.appId) &&
+								isGithubUpdate(app.appId),
+						)
+					}
 					// Update phase props
 					isUpdating={isUpdatingAll}
+					hasDebStep={!!selection?.deb}
+					isUpdatingDeb={isUpdatingDeb}
 					updateOutput={updateAllOutput}
 					showTerminal={showUpdateAllTerminal}
 					onToggleTerminal={handleToggleUpdateAllTerminal}

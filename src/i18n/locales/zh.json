@@ -548,5 +548,43 @@
       "moneyPurchases": "应用内购买或消费：{{level}}",
       "moneyDonations": "接受自愿捐赠"
     }
+  },
+  "debUpdates": {
+    "selectTitle": "选择更新",
+    "selectSubtitle": "已全部选中。取消勾选不想更新的项目。",
+    "systemRow": "运行环境和扩展（{{count}}）",
+    "updateAll": "全部更新（{{count}}）",
+    "updateSelected": "更新所选项（{{count}}）",
+    "planning": "正在检查 Deb 软件包会带来哪些更改…",
+    "planFailed": "无法计算将发生的更改。",
+    "blockedHint": "取消勾选 Deb 软件包以继续，或用软件包管理器解决该问题。",
+    "retry": "重试",
+    "blocked": {
+      "held": "将更改被保留的软件包（apt-mark hold）。",
+      "removals": "需要卸载软件包，因此 kliaStore 不会执行。",
+      "downgrade": "需要安装旧版本，因此 kliaStore 不会执行。",
+      "unauthenticated": "部分软件包的签名无法验证。",
+      "apt_error": "APT 无法处理此更新。",
+      "stale": "可用版本已变化，或 APT 无法应用它们。请重新检查更新。"
+    },
+    "passwordNote": "更新 Deb 软件包需要输入管理员密码。您的配置会被保留。",
+    "dependencies": "同时变更的依赖项：{{count}}",
+    "newPackage": "新增",
+    "continue": "继续",
+    "packages": "Deb 软件包",
+    "applying": "正在更新 Deb 软件包…",
+    "applied": "Deb 软件包已更新。",
+    "applyingUpdates": "正在应用更新",
+    "errorPlanChanged": "更改与您审核的内容不再一致。未安装任何内容，请重试。",
+    "errorBusy": "已有 APT 操作正在进行。",
+    "errorAuth": "未获得管理员授权（代码 {{code}}）。",
+    "errorGeneric": "APT 出错结束（代码 {{code}}）。",
+    "noSource": "没有更新来源",
+    "noSourceHelp": "已配置的软件源均不提供此软件包，因此 APT 无法判断它是否过时。",
+    "held": "已通过 apt-mark hold 保留",
+    "deferred": "分阶段推送：暂缓",
+    "refresh": "检查 Deb 更新",
+    "refreshHelp": "刷新您的 APT 软件源列表（apt-get update）。需要管理员密码，不会安装任何内容。",
+    "listsUpdatedAt": "APT 列表：{{date}}"
   }
 }

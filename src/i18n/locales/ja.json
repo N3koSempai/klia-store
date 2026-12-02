@@ -499,5 +499,43 @@
       "moneyPurchases": "アプリ内課金・支出：{{level}}",
       "moneyDonations": "任意の寄付を受け付けています"
     }
+  },
+  "debUpdates": {
+    "selectTitle": "アップデートを選択",
+    "selectSubtitle": "すべて選択されています。更新しないものはチェックを外してください。",
+    "systemRow": "ランタイムと拡張機能（{{count}}）",
+    "updateAll": "すべて更新（{{count}}）",
+    "updateSelected": "選択した項目を更新（{{count}}）",
+    "planning": "Deb パッケージによる変更を確認しています…",
+    "planFailed": "変更内容を確認できませんでした。",
+    "blockedHint": "続行するには Deb パッケージのチェックを外すか、パッケージマネージャーで解決してください。",
+    "retry": "再試行",
+    "blocked": {
+      "held": "保留中のパッケージ（apt-mark hold）が変更されます。",
+      "removals": "パッケージの削除が必要なため、kliaStore は実行しません。",
+      "downgrade": "古いバージョンのインストールが必要なため、kliaStore は実行しません。",
+      "unauthenticated": "署名を検証できないパッケージがあります。",
+      "apt_error": "APT はこのアップデートを解決できません。",
+      "stale": "利用可能なバージョンが変わったか、APT が適用できません。もう一度アップデートを確認してください。"
+    },
+    "passwordNote": "Deb パッケージの更新には管理者パスワードが必要です。設定は保持されます。",
+    "dependencies": "あわせて変更される依存関係：{{count}}",
+    "newPackage": "新規",
+    "continue": "続行",
+    "packages": "Deb パッケージ",
+    "applying": "Deb パッケージを更新しています…",
+    "applied": "Deb パッケージを更新しました。",
+    "applyingUpdates": "アップデートを適用中",
+    "errorPlanChanged": "確認した内容と変更が一致しなくなりました。何もインストールしていません。もう一度お試しください。",
+    "errorBusy": "別の APT 操作が実行中です。",
+    "errorAuth": "管理者の認証が得られませんでした（コード {{code}}）。",
+    "errorGeneric": "APT がエラーで終了しました（コード {{code}}）。",
+    "noSource": "更新元がありません",
+    "noSourceHelp": "設定済みのリポジトリにこのパッケージがないため、APT は古いかどうかを判断できません。",
+    "held": "apt-mark hold で保留中",
+    "deferred": "段階的配信：現在は保留",
+    "refresh": "Deb のアップデートを確認",
+    "refreshHelp": "APT リポジトリの一覧を更新します（apt-get update）。管理者パスワードが必要で、何もインストールしません。",
+    "listsUpdatedAt": "APT の一覧：{{date}}"
   }
 }

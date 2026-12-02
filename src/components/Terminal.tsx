@@ -6,9 +6,11 @@ import { hues, lines } from "../theme/tokens";
 interface TerminalProps {
 	output: string[];
 	isRunning: boolean;
+	/** Cabecera; por defecto, "Instalación de Flatpak". */
+	title?: string;
 }
 
-export const Terminal = ({ output, isRunning }: TerminalProps) => {
+export const Terminal = ({ output, isRunning, title }: TerminalProps) => {
 	const { t } = useTranslation();
 	const terminalRef = useRef<HTMLDivElement>(null);
 	const [shouldAutoScroll, setShouldAutoScroll] = useState(true);
@@ -83,7 +85,7 @@ export const Terminal = ({ output, isRunning }: TerminalProps) => {
 					variant="caption"
 					sx={{ ml: 2, color: "rgba(255, 255, 255, 0.6)" }}
 				>
-					{t("terminal.flatpakInstallation")}
+					{title ?? t("terminal.flatpakInstallation")}
 				</Typography>
 			</Box>
 
@@ -109,7 +111,7 @@ export const Terminal = ({ output, isRunning }: TerminalProps) => {
 				ref={terminalRef}
 				onScroll={handleScroll}
 				role="log"
-				aria-label={t("terminal.flatpakInstallation")}
+				aria-label={title ?? t("terminal.flatpakInstallation")}
 				aria-relevant="additions"
 				sx={{
 					p: 2,

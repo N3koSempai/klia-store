@@ -545,5 +545,43 @@
       "moneyPurchases": "Compras ou gastos no app: {{level}}",
       "moneyDonations": "Aceita doações voluntárias"
     }
+  },
+  "debUpdates": {
+    "selectTitle": "Escolher atualizações",
+    "selectSubtitle": "Tudo está selecionado. Desmarque o que não quiser atualizar.",
+    "systemRow": "Runtimes e extensões ({{count}})",
+    "updateAll": "Atualizar tudo ({{count}})",
+    "updateSelected": "Atualizar selecionadas ({{count}})",
+    "planning": "Verificando o que os pacotes Deb vão alterar…",
+    "planFailed": "Não foi possível calcular o que vai mudar.",
+    "blockedHint": "Desmarque pacotes Deb para continuar ou resolva com seu gerenciador de pacotes.",
+    "retry": "Tentar novamente",
+    "blocked": {
+      "held": "Alteraria pacotes retidos (apt-mark hold).",
+      "removals": "Exige remover pacotes, por isso o kliaStore não executa.",
+      "downgrade": "Exige instalar versões anteriores, por isso o kliaStore não executa.",
+      "unauthenticated": "Há pacotes cuja assinatura não pode ser verificada.",
+      "apt_error": "O APT não consegue resolver esta atualização.",
+      "stale": "As versões disponíveis mudaram ou o APT não consegue aplicá-las. Procure atualizações novamente."
+    },
+    "passwordNote": "Os pacotes Deb pedirão a senha de administrador. Sua configuração é mantida.",
+    "dependencies": "Dependências que também mudam: {{count}}",
+    "newPackage": "novo",
+    "continue": "Continuar",
+    "packages": "Pacotes Deb",
+    "applying": "Atualizando pacotes Deb…",
+    "applied": "Pacotes Deb atualizados.",
+    "applyingUpdates": "Aplicando atualizações",
+    "errorPlanChanged": "As mudanças não correspondem mais às que você revisou. Nada foi instalado; tente novamente.",
+    "errorBusy": "Já há uma operação do APT em andamento.",
+    "errorAuth": "A autorização de administrador não foi concedida (código {{code}}).",
+    "errorGeneric": "O APT terminou com um erro (código {{code}}).",
+    "noSource": "Sem fonte de atualizações",
+    "noSourceHelp": "Nenhum repositório configurado oferece este pacote, então o APT não sabe se está desatualizado.",
+    "held": "Retido com apt-mark hold",
+    "deferred": "Liberação gradual: adiada por enquanto",
+    "refresh": "Procurar atualizações Deb",
+    "refreshHelp": "Atualiza as listas dos seus repositórios APT (apt-get update). Pede a senha de administrador e não instala nada.",
+    "listsUpdatedAt": "Listas do APT: {{date}}"
   }
 }

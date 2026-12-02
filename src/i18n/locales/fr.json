@@ -570,5 +570,43 @@
       "moneyPurchases": "Achats intégrés ou dépenses : {{level}}",
       "moneyDonations": "Accepte les dons volontaires"
     }
+  },
+  "debUpdates": {
+    "selectTitle": "Choisir les mises à jour",
+    "selectSubtitle": "Tout est sélectionné. Décochez ce que vous ne voulez pas mettre à jour.",
+    "systemRow": "Environnements et extensions ({{count}})",
+    "updateAll": "Tout mettre à jour ({{count}})",
+    "updateSelected": "Mettre à jour la sélection ({{count}})",
+    "planning": "Vérification des changements des paquets Deb…",
+    "planFailed": "Impossible de déterminer ce qui va changer.",
+    "blockedHint": "Décochez des paquets Deb pour continuer, ou réglez cela avec votre gestionnaire de paquets.",
+    "retry": "Réessayer",
+    "blocked": {
+      "held": "Des paquets retenus (apt-mark hold) seraient modifiés.",
+      "removals": "Des paquets devraient être supprimés, kliaStore ne l'exécutera donc pas.",
+      "downgrade": "Des versions antérieures devraient être installées, kliaStore ne l'exécutera donc pas.",
+      "unauthenticated": "La signature de certains paquets ne peut pas être vérifiée.",
+      "apt_error": "APT ne peut pas résoudre cette mise à jour.",
+      "stale": "Les versions disponibles ont changé ou APT ne peut pas les appliquer. Recherchez à nouveau les mises à jour."
+    },
+    "passwordNote": "Le mot de passe administrateur sera demandé pour les paquets Deb. Votre configuration est conservée.",
+    "dependencies": "Dépendances également modifiées : {{count}}",
+    "newPackage": "nouveau",
+    "continue": "Continuer",
+    "packages": "Paquets Deb",
+    "applying": "Mise à jour des paquets Deb…",
+    "applied": "Paquets Deb mis à jour.",
+    "applyingUpdates": "Application des mises à jour",
+    "errorPlanChanged": "Les changements ne correspondent plus à ceux que vous avez vérifiés. Rien n'a été installé ; réessayez.",
+    "errorBusy": "Une opération APT est déjà en cours.",
+    "errorAuth": "L'autorisation administrateur n'a pas été accordée (code {{code}}).",
+    "errorGeneric": "APT s'est terminé avec une erreur (code {{code}}).",
+    "noSource": "Aucune source de mise à jour",
+    "noSourceHelp": "Aucun dépôt configuré ne propose ce paquet : APT ne peut pas savoir s'il est obsolète.",
+    "held": "Retenu avec apt-mark hold",
+    "deferred": "Déploiement progressif : reporté",
+    "refresh": "Rechercher les mises à jour Deb",
+    "refreshHelp": "Actualise les listes de vos dépôts APT (apt-get update). Demande le mot de passe administrateur et n'installe rien.",
+    "listsUpdatedAt": "Listes APT : {{date}}"
   }
 }

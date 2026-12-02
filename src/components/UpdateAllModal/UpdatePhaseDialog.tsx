@@ -26,6 +26,8 @@ interface UpdatePhaseDialogProps {
 	isUpdatingSystem: boolean;
 	systemUpdateProgress: number;
 	systemUpdatesCount: number;
+	hasDebStep: boolean;
+	isUpdatingDeb: boolean;
 	updateSuccessCount: number;
 	updateErrorCount: number;
 }
@@ -46,18 +48,26 @@ export const UpdatePhaseDialog = memo(
 		isUpdatingSystem,
 		systemUpdateProgress,
 		systemUpdatesCount,
+		hasDebStep,
+		isUpdatingDeb,
 		updateSuccessCount,
 		updateErrorCount,
 	}: UpdatePhaseDialogProps) => {
-		const totalItems = totalApps + (systemUpdatesCount > 0 ? 1 : 0);
+		const totalItems =
+			totalApps + (systemUpdatesCount > 0 ? 1 : 0) + (hasDebStep ? 1 : 0);
 		const overallProgress =
 			totalItems > 0 ? (currentAppIndex / totalItems) * 100 : 0;
-		const displayProgress = isUpdatingSystem
-			? systemUpdateProgress
-			: currentAppProgress;
-		const displayName = isUpdatingSystem
-			? t("myApps.systemAndRuntimeUpdates")
-			: currentAppName || t("myApps.waiting");
+		// apt no informa un porcentaje fiable: barra indeterminada.
+		const displayProgress = isUpdatingDeb
+			? -1
+			: isUpdatingSystem
+				? systemUpdateProgress
+				: currentAppProgress;
+		const displayName = isUpdatingDeb
+			? t("debUpdates.packages")
+			: isUpdatingSystem
+				? t("myApps.systemAndRuntimeUpdates")
+				: currentAppName || t("myApps.waiting");
 
 		return (
 			<Dialog
@@ -68,7 +78,7 @@ export const UpdatePhaseDialog = memo(
 			>
 				<DialogContent>
 					<Typography variant="h6" gutterBottom>
-						{t("myApps.updatingAllApps")}
+						{t("debUpdates.applyingUpdates")}
 					</Typography>
 
 					{/* Overall progress */}
@@ -131,7 +141,11 @@ export const UpdatePhaseDialog = memo(
 						)}
 						{showTerminal && updateOutput.length > 0 && (
 							<Box sx={{ maxHeight: 200, overflow: "auto" }}>
-								<Terminal output={updateOutput} isRunning={isUpdating} />
+								<Terminal
+									output={updateOutput}
+									isRunning={isUpdating}
+									title={hasDebStep ? t("terminal.title") : undefined}
+								/>
 							</Box>
 						)}
 						{!showTerminal && updateOutput.length > 0 && (
@@ -144,7 +158,11 @@ export const UpdatePhaseDialog = memo(
 									pointerEvents: "none",
 								}}
 							>
-								<Terminal output={updateOutput} isRunning={isUpdating} />
+								<Terminal
+									output={updateOutput}
+									isRunning={isUpdating}
+									title={hasDebStep ? t("terminal.title") : undefined}
+								/>
 							</Box>
 						)}
 					</Box>
