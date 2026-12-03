@@ -2,7 +2,8 @@
   "settings": {
     "title": "Settings",
     "subtitle": "Customize your Klia Store experience",
-    "accessibilitySection": "Accessibility"
+    "accessibilitySection": "Accessibility",
+    "packagesSection": "Packages"
   },
   "about": {
     "title": "About Klia Store",
@@ -586,5 +587,16 @@
     "refresh": "Check for Deb updates",
     "refreshHelp": "Refreshes the lists of your APT repositories (apt-get update). Asks for the administrator password and installs nothing.",
     "listsUpdatedAt": "APT lists: {{date}}"
+  },
+  "debSupport": {
+    "label": "Deb package support",
+    "description": "Manage, update and install .deb applications",
+    "detected": {
+      "debian": "Debian/Ubuntu-based system detected: {{name}}",
+      "unsupported": "{{name}} detected: this system is not compatible with .deb packages",
+      "unknown": "Unrecognized system. .deb support is enabled by default"
+    },
+    "disabledTitle": "Deb support is disabled",
+    "disabledMessage": "Enable it in Settings to open .deb files."
   }
 }

@@ -2,7 +2,8 @@
   "settings": {
     "title": "सेटिंग्स",
     "subtitle": "Klia Store में अपना अनुभव अनुकूलित करें",
-    "accessibilitySection": "अभिगम्यता"
+    "accessibilitySection": "अभिगम्यता",
+    "packagesSection": "पैकेज"
   },
   "about": {
     "title": "Klia Store के बारे में",
@@ -585,5 +586,16 @@
     "refresh": "Deb अपडेट जाँचें",
     "refreshHelp": "आपकी APT रिपॉज़िटरी की सूचियाँ ताज़ा करता है (apt-get update)। एडमिन पासवर्ड माँगता है और कुछ इंस्टॉल नहीं करता।",
     "listsUpdatedAt": "APT सूचियाँ: {{date}}"
+  },
+  "debSupport": {
+    "label": ".deb पैकेज समर्थन",
+    "description": ".deb ऐप्स प्रबंधित, अपडेट और इंस्टॉल करें",
+    "detected": {
+      "debian": "Debian/Ubuntu आधारित सिस्टम मिला: {{name}}",
+      "unsupported": "{{name}} मिला: यह सिस्टम .deb पैकेज के अनुकूल नहीं है",
+      "unknown": "सिस्टम पहचाना नहीं गया। .deb समर्थन डिफ़ॉल्ट रूप से चालू है"
+    },
+    "disabledTitle": ".deb समर्थन बंद है",
+    "disabledMessage": ".deb फ़ाइलें खोलने के लिए इसे सेटिंग्स में चालू करें।"
   }
 }

@@ -2,7 +2,8 @@
   "settings": {
     "title": "设置",
     "subtitle": "自定义您的 Klia Store 体验",
-    "accessibilitySection": "无障碍功能"
+    "accessibilitySection": "无障碍功能",
+    "packagesSection": "软件包"
   },
   "about": {
     "title": "关于 Klia Store",
@@ -586,5 +587,16 @@
     "refresh": "检查 Deb 更新",
     "refreshHelp": "刷新您的 APT 软件源列表（apt-get update）。需要管理员密码，不会安装任何内容。",
     "listsUpdatedAt": "APT 列表：{{date}}"
+  },
+  "debSupport": {
+    "label": ".deb 软件包支持",
+    "description": "管理、更新和安装 .deb 应用",
+    "detected": {
+      "debian": "检测到基于 Debian/Ubuntu 的系统：{{name}}",
+      "unsupported": "检测到 {{name}}：此系统不兼容 .deb 软件包",
+      "unknown": "无法识别系统。默认启用 .deb 支持"
+    },
+    "disabledTitle": ".deb 支持已停用",
+    "disabledMessage": "请在设置中启用后再打开 .deb 文件。"
   }
 }

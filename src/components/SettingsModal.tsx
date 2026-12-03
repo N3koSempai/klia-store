@@ -1,4 +1,5 @@
 import ContrastIcon from "@mui/icons-material/Contrast";
+import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import {
@@ -14,6 +15,10 @@ import {
 	type ColorBlindMode,
 	useAccessibilityStore,
 } from "../store/accessibilityStore";
+import {
+	useDebSupportEnabled,
+	useDebSupportStore,
+} from "../store/debSupportStore";
 import { AppDialog } from "./ui/AppDialog";
 
 interface SettingsModalProps {
@@ -31,6 +36,8 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
 		setReducedMotion,
 		setHighContrast,
 	} = useAccessibilityStore();
+	const debEnabled = useDebSupportEnabled();
+	const setDebPreference = useDebSupportStore((s) => s.setPreference);
 
 	return (
 		<AppDialog
@@ -136,6 +143,40 @@ export const SettingsModal = ({ open, onClose }: SettingsModalProps) => {
 					</Select>
 				</SettingsRow>
 			</Box>
+
+			<Divider />
+
+			{/* Packages section */}
+			<Typography
+				variant="caption"
+				sx={{
+					textTransform: "uppercase",
+					letterSpacing: "0.08em",
+					fontWeight: 700,
+					color: "text.secondary",
+					display: "block",
+					mb: 2,
+				}}
+			>
+				{t("settings.packagesSection")}
+			</Typography>
+
+			<SettingsRow
+				icon={
+					<Inventory2OutlinedIcon
+						sx={{ fontSize: 20, color: "text.secondary" }}
+					/>
+				}
+				label={t("debSupport.label")}
+				description={t("debSupport.description")}
+			>
+				<Switch
+					checked={debEnabled}
+					onChange={(e) => setDebPreference(e.target.checked)}
+					color="primary"
+					inputProps={{ "aria-label": t("debSupport.label") }}
+				/>
+			</SettingsRow>
 		</AppDialog>
 	);
 };

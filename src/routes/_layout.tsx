@@ -3,6 +3,7 @@ import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { listen } from "@tauri-apps/api/event";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { DebDisabledDialog } from "../components/DebDisabledDialog";
 import { LocalDebInstallModal } from "../components/LocalDebInstallModal";
 import { LocalFlatpakInstallModal } from "../components/LocalFlatpakInstallModal";
 import TitleBar from "../components/TitleBar";
@@ -10,6 +11,10 @@ import { useAppInitialization } from "../hooks/useAppInitialization";
 import { useGitHubUpdates } from "../hooks/useGitHubUpdates";
 import { useInstalledApps } from "../hooks/useInstalledApps";
 import { Welcome } from "../pages/welcome/Welcome";
+import {
+	useDebSupportEnabled,
+	useDebSupportStore,
+} from "../store/debSupportStore";
 import { lines } from "../theme/tokens";
 
 export const Route = createFileRoute("/_layout")({
@@ -23,6 +28,13 @@ function LayoutComponent() {
 	const [localFlatpakFile, setLocalFlatpakFile] = useState<string | null>(null);
 	const [localDebFile, setLocalDebFile] = useState<string | null>(null);
 	const scrollContainerRef = useRef<HTMLDivElement>(null);
+	const debEnabled = useDebSupportEnabled();
+	const detectSystem = useDebSupportStore((s) => s.detectSystem);
+	const isSystemDetected = useDebSupportStore((s) => s.system !== null);
+
+	useEffect(() => {
+		void detectSystem();
+	}, [detectSystem]);
 
 	// Load installed apps on startup (non-blocking)
 	useInstalledApps();
@@ -148,7 +160,11 @@ function LayoutComponent() {
 				onClose={() => setLocalFlatpakFile(null)}
 			/>
 			<LocalDebInstallModal
-				filePath={localDebFile}
+				filePath={debEnabled ? localDebFile : null}
+				onClose={() => setLocalDebFile(null)}
+			/>
+			<DebDisabledDialog
+				open={isSystemDetected && !debEnabled && localDebFile !== null}
 				onClose={() => setLocalDebFile(null)}
 			/>
 		</>

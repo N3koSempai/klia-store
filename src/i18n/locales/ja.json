@@ -2,7 +2,8 @@
   "settings": {
     "title": "設定",
     "subtitle": "Klia Store のエクスペリエンスをカスタマイズ",
-    "accessibilitySection": "アクセシビリティ"
+    "accessibilitySection": "アクセシビリティ",
+    "packagesSection": "パッケージ"
   },
   "about": {
     "title": "Klia Storeについて",
@@ -537,5 +538,16 @@
     "refresh": "Deb のアップデートを確認",
     "refreshHelp": "APT リポジトリの一覧を更新します（apt-get update）。管理者パスワードが必要で、何もインストールしません。",
     "listsUpdatedAt": "APT の一覧：{{date}}"
+  },
+  "debSupport": {
+    "label": ".deb パッケージのサポート",
+    "description": ".deb アプリの管理・更新・インストール",
+    "detected": {
+      "debian": "Debian/Ubuntu 系のシステムを検出しました：{{name}}",
+      "unsupported": "{{name}} を検出しました：このシステムは .deb パッケージに対応していません",
+      "unknown": "システムを識別できません。.deb サポートは既定で有効です"
+    },
+    "disabledTitle": ".deb サポートは無効です",
+    "disabledMessage": ".deb ファイルを開くには、設定で有効にしてください。"
   }
 }

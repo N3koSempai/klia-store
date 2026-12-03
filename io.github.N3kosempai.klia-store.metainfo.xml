@@ -50,6 +50,16 @@
     <binary>klia-store</binary>
   </provides>
   <releases>
+    <release version="2.22.0" date="2026-12-02">
+      <description>
+        <p>Your store, your system. Klia Store now recognizes the Linux you are running and adapts to it, so you only see what is useful to you.</p>
+        <ul>
+          <li>On Ubuntu, Debian and their relatives, your .deb apps are ready to go from the first launch</li>
+          <li>On distributions that do not use .deb packages, such as Fedora, Arch or Gentoo, they stay out of your way for a cleaner, Flatpak-focused store</li>
+          <li>You have the last word: turn .deb support on or off in the welcome screen or at any time in Settings</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.21.0" date="2026-12-02">
       <description>
         <p>Klia Store can now update your .deb apps from the APT repositories you already have configured. It never adds repositories or keys.</p>
