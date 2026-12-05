@@ -50,6 +50,16 @@
     <binary>klia-store</binary>
   </provides>
   <releases>
+    <release version="2.23.0" date="2026-12-05">
+      <description>
+        <p>Meet Cetro Browser, now featured on the home page: a lightweight web browser with search powered by your own local AI.</p>
+        <ul>
+          <li>Apps published on GitHub now show their current version, and say so when it is a pre-release</li>
+          <li>Installing and updating those apps follows their newest published version, including pre-releases</li>
+          <li>Fixed: apps that ship builds for several processors now download the one for your computer</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.22.0" date="2026-12-02">
       <description>
         <p>Your store, your system. Klia Store now recognizes the Linux you are running and adapts to it, so you only see what is useful to you.</p>

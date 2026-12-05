@@ -146,6 +146,8 @@ jobs:
         with:
           tag_name: v${{ needs.check-release.outputs.version }}
           name: Release v${{ needs.check-release.outputs.version }}
+          # Rewritten for each release, like the metainfo entry.
+          body_path: release-notes.md
           draft: false
           prerelease: false
           files: |
