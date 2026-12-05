@@ -223,7 +223,7 @@
     "offline": "Sin conexión — mostrando contenido guardado",
     "noResultsFor": "No se encontraron resultados para \"{{query}}\"",
     "promoted": "Promocionado",
-    "beta": "Beta",
+    "preRelease": "Preliminar",
     "searchLabel": "Buscar aplicaciones",
     "searchClear": "Limpiar búsqueda",
     "searchPlaceholder": "Buscar aplicaciones...",

@@ -234,7 +234,7 @@
     "searchResults": "Résultats pour « {{query}} »",
     "searching": "Recherche...",
     "promoted": "Mis en avant",
-    "beta": "Bêta",
+    "preRelease": "Préversion",
     "wantYourAppHere": "Vous voulez votre application ici ?",
     "goToSlide": "Aller à la diapositive {{index}}"
   },

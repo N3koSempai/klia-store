@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 256 256">
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#B6FFD0"/>
+<stop offset=".45" stop-color="#3DF08A"/>
+<stop offset="1" stop-color="#12A35C"/>
+</linearGradient>
+</defs>
+<rect x="8" y="8" width="240" height="240" rx="56" fill="#0D1117" stroke="#2A343F" stroke-width="2"/>
+<g transform="translate(128 128) rotate(40) scale(.94) translate(-128 -130)">
+<path d="M128 6 L154 44 L128 86 L102 44Z" fill="url(#g)"/>
+<path d="M128 6 L128 86 L102 44Z" fill="#B6FFD0" opacity=".45"/>
+<path d="M92 22 L98 56 L122 92 L114 100 L82 70 L76 44Z" fill="url(#g)"/>
+<path d="M164 22 L158 56 L134 92 L142 100 L174 70 L180 44Z" fill="url(#g)"/>
+<path d="M100 98 L156 98 L148 110 L108 110Z" fill="url(#g)"/>
+<path d="M116 131.0 L140 113.0 L139.5 133.0 L116.5 151.0Z" fill="url(#g)"/>
+<path d="M116 131.0 L128 122 L128 142 L116.5 151.0Z" fill="#B6FFD0" opacity=".28"/>
+<path d="M116.5 165.0 L139.5 147.0 L138.5 167.0 L117.5 185.0Z" fill="url(#g)"/>
+<path d="M116.5 165.0 L128 156 L128 176 L117.5 185.0Z" fill="#B6FFD0" opacity=".28"/>
+<path d="M117.5 199.0 L138.5 181.0 L137 199.0 L119 217.0Z" fill="url(#g)"/>
+<path d="M117.5 199.0 L128 190 L128 208 L119 217.0Z" fill="#B6FFD0" opacity=".28"/>
+<path d="M94.0 169.0 L132 144 L164.0 126.0 L126 152Z" fill="#B6FFD0"/>
+<path d="M101.70 198.46 L132 178 L155.84 165.21 L126 186Z" fill="#B6FFD0"/>
+<path d="M108.96 226.2 L132 210 L148.16 202.12 L126 218Z" fill="#B6FFD0"/>
+<path d="M119 224 L137 218 L128 255Z" fill="url(#g)"/>
+</g>
+</svg>

@@ -222,7 +222,7 @@
     "noImage": "Нет изображения",
     "noResultsFor": "Результатов по запросу «{{query}}» не найдено",
     "promoted": "Рекламное",
-    "beta": "Бета",
+    "preRelease": "Предрелиз",
     "searchLabel": "Поиск приложений",
     "searchClear": "Очистить поиск",
     "searchPlaceholder": "Поиск приложений...",

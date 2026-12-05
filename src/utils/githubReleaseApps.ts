@@ -7,6 +7,7 @@ export const GITHUB_RELEASE_REPOS: Record<string, string> = {
 	"io.github.N3kosempai.klia-transcribe": "N3koSempai/klia_transcription",
 	"io.github.N3kosempai.klia-scaler-player": "N3koSempai/klia-scaler-player",
 	"io.github.N3kosempai.klia-ipcam": "N3koSempai/ipcam",
+	"io.github.N3koSempai.Cetro": "N3koSempai/Cetro",
 };
 
 export const getGitHubReleaseRepo = (appId: string): string | undefined =>

@@ -26,6 +26,7 @@ import { DonationModal } from "../../components/DonationModal";
 import { GitHubStarBadge } from "../../components/GitHubStarBadge";
 import { PrivacyBadge } from "../../components/PrivacyBadge";
 import { PrivacyDialog } from "../../components/PrivacyDialog";
+import { ReleaseChips } from "../../components/ReleaseChips";
 import { UninstallDialog } from "../../components/UninstallDialog";
 import { useAppPrivacy } from "../../hooks/useAppPrivacy";
 import { useAppScreenshots } from "../../hooks/useAppScreenshots";
@@ -727,6 +728,11 @@ export const AppDetails = ({ app, onBack }: AppDetailsProps) => {
 						<Box
 							sx={{ display: "flex", flexDirection: "row", gap: 2, mt: 1.5 }}
 						>
+							{GITHUB_RELEASE_REPOS[app.app_id] && (
+								<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+									<ReleaseChips repo={GITHUB_RELEASE_REPOS[app.app_id]} />
+								</Box>
+							)}
 							{stars !== null && repoUrl && (
 								<GitHubStarBadge count={stars} url={repoUrl} />
 							)}

@@ -11,10 +11,12 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CachedImage } from "../../../components/CachedImage";
+import { ReleaseChips } from "../../../components/ReleaseChips";
 import { OFF_FLATHUB_APPS } from "../../../data/offFlathubApps";
 import { useAppOfTheDay } from "../../../hooks/useAppOfTheDay";
-import { hues, lines } from "../../../theme/tokens";
+import { lines } from "../../../theme/tokens";
 import type { CategoryApp } from "../../../types";
+import { getGitHubReleaseRepo } from "../../../utils/githubReleaseApps";
 
 interface FeaturedSectionProps {
 	onAppSelect: (app: CategoryApp) => void;
@@ -26,30 +28,27 @@ interface PromotedAppCardData {
 	name: string;
 	summary: string;
 	icon: string;
-	beta?: boolean;
 	categoryApp?: CategoryApp;
 }
 
-// Marrón del badge "beta" que acompaña al chip de promocionado.
-const BETA_BROWN = hues.brown;
+const PROMOTED_APP_ID = "io.github.N3koSempai.Cetro";
+const promotedData = OFF_FLATHUB_APPS[PROMOTED_APP_ID];
 
-const KLIA_IPCAM_APP_ID = "io.github.N3kosempai.klia-ipcam";
-const kliaIpcamData = OFF_FLATHUB_APPS[KLIA_IPCAM_APP_ID];
-
-const KLIA_IPCAM_PROMO: PromotedAppCardData = {
-	appId: KLIA_IPCAM_APP_ID,
-	name: kliaIpcamData.name,
-	summary: kliaIpcamData.summary,
-	icon: kliaIpcamData.icon,
-	categoryApp: kliaIpcamData,
+const PROMO: PromotedAppCardData = {
+	appId: PROMOTED_APP_ID,
+	name: promotedData.name,
+	summary: promotedData.summary,
+	icon: promotedData.icon,
+	categoryApp: promotedData,
 };
 
 export const FeaturedSection = ({ onAppSelect }: FeaturedSectionProps) => {
 	const { t } = useTranslation();
 	const theme = useTheme();
 	const { data: appOfTheDay, isLoading, error } = useAppOfTheDay();
+	const promotedRepo = getGitHubReleaseRepo(PROMOTED_APP_ID);
 
-	const promotedApp = KLIA_IPCAM_PROMO;
+	const promotedApp = PROMO;
 
 	// Carousel state - includes backend app and optional promoted app
 	const [activeSlide, setActiveSlide] = useState(0);
@@ -270,21 +269,9 @@ export const FeaturedSection = ({ onAppSelect }: FeaturedSectionProps) => {
 											borderRadius: 1,
 										}}
 									/>
-									{currentSlide.type === "promoted" &&
-										currentSlide.data.beta && (
-											<Chip
-												label={t("home.beta").toUpperCase()}
-												size="small"
-												sx={{
-													bgcolor: alpha(BETA_BROWN, 0.15),
-													color: BETA_BROWN,
-													fontWeight: 800,
-													fontSize: "0.65rem",
-													height: 20,
-													borderRadius: 1,
-												}}
-											/>
-										)}
+									{currentSlide.type === "promoted" && promotedRepo && (
+										<ReleaseChips repo={promotedRepo} />
+									)}
 								</Box>
 								<Typography
 									variant="h3"

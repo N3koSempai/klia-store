@@ -2,6 +2,7 @@
 mod macros;
 mod backup;
 mod donations;
+mod github_release;
 mod analytics;
 mod deb_updates;
 mod debs;
@@ -1491,37 +1492,20 @@ struct LocalFlatpakDep {
 
 #[tauri::command]
 async fn download_flatpak_release(github_repo: String, app_id: String) -> Result<String, String> {
-    // Resolve latest release from GitHub API
-    let api_url = format!("https://api.github.com/repos/{}/releases/latest", github_repo);
-
-    let client = http::github_client();
-
-    let release: serde_json::Value = {
-        let text = client
-            .get(&api_url)
-            .send()
-            .await
-            .map_err(|e| format!("Failed to fetch release info: {}", e))?
-            .text()
-            .await
-            .map_err(|e| format!("Failed to read release response: {}", e))?;
-        serde_json::from_str(&text).map_err(|e| format!("Failed to parse release JSON: {}", e))?
-    };
-
-    // Find the first .flatpak asset
-    let flatpak_url = release["assets"]
-        .as_array()
-        .and_then(|assets| {
-            assets.iter().find(|a| {
-                a["name"]
-                    .as_str()
-                    .map(|n| n.ends_with(".flatpak"))
-                    .unwrap_or(false)
-            })
-        })
-        .and_then(|a| a["browser_download_url"].as_str())
-        .ok_or_else(|| format!("No .flatpak asset found in latest release of {}", github_repo))?
+    // Newest published release, pre-releases included (see github_release.rs)
+    let release = github_release::fetch_newest(&github_repo).await?;
+    let flatpak_url = release
+        .flatpak_for(std::env::consts::ARCH)
+        .ok_or_else(|| {
+            format!(
+                "No .flatpak asset for {} in release {} of {}",
+                std::env::consts::ARCH,
+                release.info.version,
+                github_repo
+            )
+        })?
         .to_string();
+    let client = http::github_client();
 
     let filename = flatpak_url
         .split('/')
@@ -1589,8 +1573,6 @@ async fn check_github_updates(
     // List of (app_id, github_repo) pairs to check, e.g. [["io.github.N3kosempai.klia-kompress", "N3koSempai/klia-kompress"]]
     apps: Vec<(String, String)>,
 ) -> Result<Vec<GitHubUpdateInfo>, String> {
-    let client = http::github_client();
-
     // `flatpak info` has no option to print only the version, so list the
     // installed apps once and look each one up (same approach as backup.rs).
     let output = run_flatpak_async(&app, &["list", "--app", "--columns=application,version"]).await?;
@@ -1611,36 +1593,11 @@ async fn check_github_updates(
             _ => continue,
         };
 
-        // Get latest release tag from GitHub API
-        let api_url = format!(
-            "https://api.github.com/repos/{}/releases/latest",
-            github_repo
-        );
-
-        let (latest_version, changelog) = match client.get(&api_url).send().await {
-            Ok(resp) => match resp.text().await {
-                Ok(text) => {
-                    let json: serde_json::Value = serde_json::from_str(&text)
-                        .unwrap_or(serde_json::Value::Null);
-                    let version = json["tag_name"]
-                        .as_str()
-                        .map(|v| v.trim_start_matches('v').to_string())
-                        .unwrap_or_default();
-                    let body = json["body"]
-                        .as_str()
-                        .map(str::trim)
-                        .filter(|b| !b.is_empty())
-                        .map(String::from);
-                    (version, body)
-                }
-                Err(_) => continue,
-            },
+        // Same release that installing would download
+        let (latest_version, changelog) = match github_release::fetch_newest(&github_repo).await {
+            Ok(release) => (release.info.version, release.changelog),
             Err(_) => continue,
         };
-
-        if latest_version.is_empty() {
-            continue;
-        }
 
         let has_update = latest_version != installed_version;
 
@@ -2193,6 +2150,7 @@ pub fn run() {
             start_flatpak_interactive,
             download_flatpak_release,
             check_github_updates,
+            github_release::get_latest_github_release,
             inspect_local_flatpak,
             install_local_flatpak,
             send_to_pty,

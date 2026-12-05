@@ -1,3 +1,4 @@
+import cetroLogo from "../assets/internalPromo/cetro_logo.svg";
 import kliaIpcamLogo from "../assets/internalPromo/klia_ipcam_logo.png";
 import kliaKompressLogo from "../assets/internalPromo/klia_kompress_logo.png";
 import kliaScalerPlayerLogo from "../assets/internalPromo/klia_scaler_player_logo.png";
@@ -13,6 +14,9 @@ const SCALER_GITHUB_RAW =
 	"https://raw.githubusercontent.com/N3koSempai/klia-scaler-player/master";
 const IPCAM_GITHUB_RAW =
 	"https://raw.githubusercontent.com/N3koSempai/ipcam/main";
+
+const CETRO_GITHUB_RAW =
+	"https://raw.githubusercontent.com/N3koSempai/Cetro/main";
 
 export const OFF_FLATHUB_APPS: Record<string, CategoryApp> = {
 	"io.github.N3kosempai.klia-kompress": {
@@ -289,6 +293,64 @@ export const OFF_FLATHUB_APPS: Record<string, CategoryApp> = {
 		urls: {
 			homepage: "https://github.com/N3koSempai/ipcam",
 			vcs_browser: "https://github.com/N3koSempai/ipcam",
+		},
+	},
+	"io.github.N3koSempai.Cetro": {
+		app_id: "io.github.N3koSempai.Cetro",
+		name: "Cetro Browser",
+		summary:
+			"A lightweight web browser with search powered by your own local AI",
+		description:
+			"Cetro is a lightweight web browser built on WebKitGTK. A new tab has two inputs: ask the AI, or search and open addresses as usual. Answers are generated on your own machine by Hetairos AI and cite their sources; without it, Cetro is a regular browser. It includes downloads with pause and resume, history, bookmarks, saved logins and a text-only reader mode. There is no ad blocking yet, and the interface is in Spanish.",
+		id: "io.github.N3koSempai.Cetro",
+		type: "desktop-application",
+		translations: {},
+		project_license: "LicenseRef-proprietary",
+		is_free_license: false,
+		icon: cetroLogo,
+		main_categories: "Network",
+		sub_categories: [],
+		developer_name: "N3koSempai",
+		verification_verified: true,
+		verification_method: "none",
+		verification_login_name: "N3koSempai",
+		verification_login_provider: "github",
+		verification_login_is_organization: null,
+		verification_website: null,
+		verification_timestamp: null,
+		runtime: "org.gnome.Platform/x86_64/51",
+		updated_at: 1796428800,
+		arches: ["x86_64", "aarch64"],
+		added_at: 1796428800,
+		trending: 0,
+		installs_last_month: 0,
+		isMobileFriendly: false,
+		keywords: ["browser", "navegador", "web", "ai", "search", "privacy"],
+		screenshots: [
+			{
+				sizes: [
+					{
+						width: "1200",
+						height: "800",
+						scale: "1",
+						src: `${CETRO_GITHUB_RAW}/screenshots/home.png`,
+					},
+				],
+			},
+			{
+				sizes: [
+					{
+						width: "1200",
+						height: "800",
+						scale: "1",
+						src: `${CETRO_GITHUB_RAW}/screenshots/question.png`,
+					},
+				],
+			},
+		],
+		urls: {
+			homepage: "https://github.com/N3koSempai/Cetro",
+			vcs_browser: "https://github.com/N3koSempai/Cetro",
 		},
 	},
 };

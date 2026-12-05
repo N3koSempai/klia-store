@@ -228,7 +228,7 @@
     "searchResults": "“{{query}}”的搜索结果",
     "searching": "正在搜索...",
     "promoted": "推广",
-    "beta": "测试版",
+    "preRelease": "预发布",
     "wantYourAppHere": "想在这里展示您的应用吗？",
     "goToSlide": "转到幻灯片 {{index}}"
   },
