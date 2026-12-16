@@ -20,6 +20,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Notification } from "../hooks/useNotifications";
 import { lines } from "../theme/tokens";
+import {
+	announcementTitleKey,
+	NotificationAnnouncement,
+} from "./NotificationAnnouncement";
 
 interface NotificationMenuProps {
 	notifications: Notification[];
@@ -80,6 +84,13 @@ export const NotificationMenu = ({
 			}
 		}
 	};
+
+	const renderBody = (notification: Notification) =>
+		notification.announcement ? (
+			<NotificationAnnouncement kind={notification.announcement} />
+		) : (
+			renderContent(notification.content)
+		);
 
 	const renderContent = (content: string) => {
 		// Return JSX with proper link handling
@@ -210,7 +221,13 @@ export const NotificationMenu = ({
 														fontWeight="bold"
 														sx={{ color: "text.primary" }}
 													>
-														{notification.title}
+														{notification.announcement
+															? t(
+																	announcementTitleKey(
+																		notification.announcement,
+																	),
+																)
+															: notification.title}
 													</Typography>
 													{notifications.length > 1 &&
 														(expandedNotification === notification.id ? (
@@ -237,13 +254,13 @@ export const NotificationMenu = ({
 
 												{/* Show full content if single notification or expanded */}
 												{notifications.length === 1 ? (
-													renderContent(notification.content)
+													renderBody(notification)
 												) : (
 													<Collapse
 														in={expandedNotification === notification.id}
 														timeout="auto"
 													>
-														{renderContent(notification.content)}
+														{renderBody(notification)}
 													</Collapse>
 												)}
 											</Box>

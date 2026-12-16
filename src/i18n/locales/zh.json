@@ -295,7 +295,28 @@
     "title": "通知",
     "noNotifications": "暂无通知",
     "label": "通知",
-    "labelWithCount": "通知，{{count}} 条未读"
+    "labelWithCount": "通知，{{count}} 条未读",
+    "close": "关闭",
+    "gotIt": "知道了",
+    "announcements": {
+      "appimage": {
+        "title": "Klia Store 现已支持 AppImage",
+        "intro": "把所有 AppImage 集中在一处。选择你存放它们的文件夹，其余交给 Klia Store：",
+        "features": {
+          "browse": "以真实的名称、图标和描述查看应用，并可立即打开",
+          "verify": "检查每个文件是否为作者发布的版本，以发现被篡改的文件",
+          "install": "一键将应用添加到系统菜单",
+          "uninstall": "可从菜单移除、从列表隐藏，或连同数据一起删除"
+        },
+        "thanks": "感谢你使用 Klia Store。",
+        "noTracking": "Klia Store 没有任何追踪。",
+        "supportIntro": "如果你想支持这个项目：",
+        "telegram": "加入 Klia 频道",
+        "review": "在 AlternativeTo 上评价",
+        "star": "在 GitHub 上点星",
+        "reviewHelp": "一条评价或一个星标，能帮助更多人发现 Klia Store。"
+      }
+    }
   },
   "releaseNotes": {
     "noNotes": "暂无发行说明",

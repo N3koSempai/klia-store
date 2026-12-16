@@ -23,11 +23,13 @@ import { AboutModal } from "../../components/AboutModal";
 import { AppSearchBar } from "../../components/AppSearchBar";
 import { CachedImage } from "../../components/CachedImage";
 import { NotificationMenu } from "../../components/NotificationMenu";
+import { NotificationPopup } from "../../components/NotificationPopup";
 import { SettingsModal } from "../../components/SettingsModal";
 import { useNotifications } from "../../hooks/useNotifications";
 import { useUpdateBadgeCount } from "../../hooks/useUpdateBadgeCount";
 import { lines } from "../../theme/tokens";
 import type { CategoryApp } from "../../types";
+import { nextPopup } from "../../utils/notifications";
 import { AppsOfTheDaySection } from "./components/AppsOfTheDaySection";
 import { CategoriesSection } from "./components/CategoriesSection";
 import { FeaturedSection } from "./components/FeaturedSection";
@@ -73,6 +75,7 @@ export const Home = ({
 	);
 
 	const {
+		loaded: notificationsLoaded,
 		notifications,
 		unreadCount,
 		markAsViewed,
@@ -484,6 +487,14 @@ export const Home = ({
 				<AboutModal
 					open={activeModal === "about"}
 					onClose={() => setActiveModal(null)}
+				/>
+
+				{/* Anuncio que sale solo la primera vez (y queda en la campanita) */}
+				<NotificationPopup
+					notification={
+						notificationsLoaded ? nextPopup(notifications, isViewed) : null
+					}
+					onClosed={markAsViewed}
 				/>
 			</Container>
 		</Box>

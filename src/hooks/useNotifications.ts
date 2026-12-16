@@ -8,12 +8,18 @@ export interface Notification {
 	content: string;
 	date: string;
 	priority: "normal" | "high";
+	// Anuncio con diseño propio y textos traducidos (en vez del HTML de `content`).
+	announcement?: string;
+	// Se muestra solo, en una ventana, la primera vez (además de la campanita).
+	popup?: boolean;
 }
 
 export const useNotifications = () => {
 	const [notifications, setNotifications] = useState<Notification[]>([]);
 	const [viewedNotifications, setViewedNotifications] = useState<string[]>([]);
 	const [unreadCount, setUnreadCount] = useState(0);
+	// Hasta saber qué se ha visto no se puede decidir qué mostrar.
+	const [loaded, setLoaded] = useState(false);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: loadNotifications only uses stable setState functions
 	useEffect(() => {
@@ -35,6 +41,7 @@ export const useNotifications = () => {
 				(notif) => !viewed.includes(notif.id),
 			).length;
 			setUnreadCount(unread);
+			setLoaded(true);
 		} catch (error) {
 			console.error("Error loading notifications:", error);
 		}
@@ -69,6 +76,7 @@ export const useNotifications = () => {
 	};
 
 	return {
+		loaded,
 		notifications,
 		unreadCount,
 		markAsViewed,

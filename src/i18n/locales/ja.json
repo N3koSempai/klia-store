@@ -275,7 +275,28 @@
     "title": "通知",
     "noNotifications": "通知はありません",
     "label": "通知",
-    "labelWithCount": "通知、{{count}} 件未読"
+    "labelWithCount": "通知、{{count}} 件未読",
+    "close": "閉じる",
+    "gotIt": "了解",
+    "announcements": {
+      "appimage": {
+        "title": "Klia Store に AppImage が登場",
+        "intro": "AppImage をすべて一か所にまとめましょう。保存しているフォルダーを選ぶだけで、あとは Klia Store にお任せください。",
+        "features": {
+          "browse": "本来の名前・アイコン・説明つきでアプリを表示し、すぐに開けます",
+          "verify": "各ファイルが作者の公開したものか確認し、改ざんされたファイルを見つけます",
+          "install": "ワンクリックでシステムのメニューにアプリを追加できます",
+          "uninstall": "メニューから外す、リストから隠す、データごと削除する、を選べます"
+        },
+        "thanks": "Klia Store をご利用いただきありがとうございます。",
+        "noTracking": "Klia Store にトラッキングはありません。",
+        "supportIntro": "プロジェクトを応援していただける場合は：",
+        "telegram": "Klia チャンネルに参加",
+        "review": "AlternativeTo でレビューする",
+        "star": "GitHub でスターを付ける",
+        "reviewHelp": "レビューやスターは、より多くの人が Klia Store を知るきっかけになります。"
+      }
+    }
   },
   "releaseNotes": {
     "noNotes": "リリースノートはありません",
