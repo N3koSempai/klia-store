@@ -26,7 +26,7 @@ A modern desktop application for browsing and managing Flatpak applications from
 
 - Node.js 22+ (LTS 24 recomendado)
 - Rust
-- npm (incluido con Node.js)
+- npm (incluido con Node.js).
 
 ### Setup
 
