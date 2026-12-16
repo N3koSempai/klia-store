@@ -62,7 +62,7 @@ fn looks_like_version(token: &str) -> bool {
 }
 
 /// "Cetro-Browser-0.1.0-x86_64.AppImage" -> ("Cetro Browser", "0.1.0").
-fn parse_name_version(file_name: &str) -> (String, String) {
+pub(crate) fn parse_name_version(file_name: &str) -> (String, String) {
     let stem = &file_name[..file_name.len() - ".AppImage".len()];
     let mut name_parts: Vec<&str> = Vec::new();
     let mut version = String::new();
@@ -210,6 +210,7 @@ pub async fn launch_appimage(path: String) -> Result<(), String> {
 /// Cap for any single file pulled out of the image.
 const MAX_ICON_BYTES: u64 = 4 * 1024 * 1024;
 const MAX_DESKTOP_BYTES: u64 = 64 * 1024;
+const MAX_METAINFO_BYTES: u64 = 256 * 1024;
 const MAX_SYMLINK_HOPS: usize = 8;
 
 #[derive(Serialize, Debug, Default, PartialEq)]
@@ -223,6 +224,9 @@ pub struct AppImageMeta {
     /// `owner/repo` on GitHub, from the update information in the ELF header.
     /// Available even for images whose file system cannot be read.
     github_repo: Option<String>,
+    /// Repository named by the image's AppStream metadata. Written by the file
+    /// itself, so it is only offered as a suggestion.
+    suggested_repo: Option<String>,
 }
 
 /// Where the squashfs starts: right after the ELF section header table, which
@@ -433,7 +437,9 @@ fn read_image_file(
     None
 }
 
-fn read_metadata(path: &Path) -> Option<(DesktopEntry, Option<(Vec<u8>, &'static str)>)> {
+type IconData = Option<(Vec<u8>, &'static str)>;
+
+fn read_metadata(path: &Path) -> Option<(DesktopEntry, IconData, Option<String>)> {
     let offset = squashfs_offset(path)?;
     let file = fs::File::open(path).ok()?;
     let fs = FilesystemReader::from_reader_with_offset(BufReader::new(file), offset).ok()?;
@@ -468,7 +474,21 @@ fn read_metadata(path: &Path) -> Option<(DesktopEntry, Option<(Vec<u8>, &'static
         let ext = sniff_image_ext(&data)?;
         Some((data, ext))
     });
-    Some((desktop, icon))
+
+    // AppStream metadata (optional) may name the project's repository.
+    let mut metainfo = String::new();
+    for path in index.keys().filter(|p| {
+        let dir = p.parent();
+        (dir == Some(Path::new("/usr/share/metainfo"))
+            || dir == Some(Path::new("/usr/share/appdata")))
+            && p.extension().is_some_and(|e| e == "xml")
+    }).take(3) {
+        if let Some(bytes) = read_image_file(&fs, &index, path, MAX_METAINFO_BYTES) {
+            metainfo.push_str(&String::from_utf8_lossy(&bytes));
+        }
+    }
+    let suggested = crate::appimage_verify::github_repo_from_text(&metainfo);
+    Some((desktop, icon, suggested))
 }
 
 /// Reads name, version, categories and icon from inside an AppImage without
@@ -495,7 +515,7 @@ pub async fn get_appimage_meta(
         // file system inside (e.g. DwarFS) cannot be read.
         let github_repo = crate::appimage_verify::read_origin(&file)
             .map(|o| format!("{}/{}", o.owner, o.repo));
-        let Some((desktop, icon)) = read_metadata(&file) else {
+        let Some((desktop, icon, suggested_repo)) = read_metadata(&file) else {
             return Ok(AppImageMeta {
                 github_repo,
                 ..AppImageMeta::default()
@@ -526,6 +546,7 @@ pub async fn get_appimage_meta(
             categories: desktop.categories,
             icon_path,
             github_repo,
+            suggested_repo,
         })
     })
     .await

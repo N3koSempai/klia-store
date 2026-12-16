@@ -1,6 +1,7 @@
 #[macro_use]
 mod macros;
 mod appimage;
+mod appimage_install;
 mod appimage_verify;
 mod backup;
 mod donations;
@@ -2139,7 +2140,13 @@ pub fn run() {
             appimage::scan_appimages,
             appimage::launch_appimage,
             appimage::get_appimage_meta,
+            appimage_install::appimage_menu_state,
+            appimage_install::install_appimage_menu,
+            appimage_install::uninstall_appimage_menu,
+            appimage_install::find_appimage_data,
+            appimage_install::delete_appimage,
             appimage_verify::verify_appimage,
+            appimage_verify::compare_appimage_hash,
             local_deb::inspect_local_deb,
             local_deb::check_local_deb_dependencies,
             local_deb::install_local_deb,

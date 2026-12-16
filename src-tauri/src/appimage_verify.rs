@@ -135,6 +135,68 @@ pub(crate) fn parse_update_info(raw: &str) -> Option<GithubOrigin> {
     })
 }
 
+/// A repository typed by the user: `owner/repo`, `github.com/owner/repo` or a
+/// full URL (with optional `.git` or extra path segments).
+pub(crate) fn parse_repo_input(raw: &str) -> Option<GithubOrigin> {
+    let mut text = raw.trim();
+    for prefix in ["https://", "http://"] {
+        text = text.strip_prefix(prefix).unwrap_or(text);
+    }
+    text = text.strip_prefix("www.").unwrap_or(text);
+    text = text.strip_prefix("github.com/").unwrap_or(text);
+    let mut parts = text.split('/');
+    let owner = parts.next()?;
+    let repo = parts.next()?.trim_end_matches(".git");
+    // GitHub user names are letters, digits and hyphens only; this also keeps
+    // a host such as "gitlab.com" from being read as an owner.
+    let owner_ok = valid_slug(owner) && owner.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
+    (owner_ok && valid_slug(repo)).then(|| GithubOrigin {
+        owner: owner.to_string(),
+        repo: repo.to_string(),
+    })
+}
+
+/// Repository a project's AppStream metadata points at, as `owner/repo`.
+/// `vcs-browser` links win over the homepage, then the bug tracker, then any
+/// other GitHub link. It is only a suggestion: the file itself wrote it.
+pub(crate) fn github_repo_from_text(text: &str) -> Option<String> {
+    let mut best: Option<(u8, String)> = None;
+    for (index, _) in text.match_indices("github.com/") {
+        let tail = &text[index..];
+        let end = tail
+            .find(|c: char| c.is_whitespace() || matches!(c, '<' | '"' | '\'' | ')'))
+            .unwrap_or(tail.len());
+        let Some(origin) = parse_repo_input(&tail[..end]) else {
+            continue;
+        };
+        let context = &text[index.saturating_sub(120)..index];
+        let priority = if context.contains("vcs-browser") {
+            0
+        } else if context.contains("homepage") {
+            1
+        } else if context.contains("bugtracker") {
+            2
+        } else {
+            3
+        };
+        if best.as_ref().is_none_or(|(p, _)| priority < *p) {
+            best = Some((priority, format!("{}/{}", origin.owner, origin.repo)));
+        }
+    }
+    best.map(|(_, repo)| repo)
+}
+
+/// First 64-hex-digit token in text typed or pasted by the user. Accepts a bare
+/// hash, `sha256:<hash>` and the `<hash>  <file name>` lines of `.sha256` files.
+pub(crate) fn extract_sha256(raw: &str) -> Option<String> {
+    raw.split_whitespace().find_map(|token| {
+        let token = token.trim_start_matches('*');
+        let token = token.strip_prefix("sha256:").unwrap_or(token);
+        (token.len() == 64 && token.chars().all(|c| c.is_ascii_hexdigit()))
+            .then(|| token.to_ascii_lowercase())
+    })
+}
+
 pub(crate) fn read_origin(path: &Path) -> Option<GithubOrigin> {
     let raw = elf_section(path, ".upd_info")?;
     parse_update_info(&String::from_utf8_lossy(&raw))
@@ -162,7 +224,9 @@ struct Release {
 pub struct AppImageVerification {
     /// "verified" | "unverifiable" | "mismatch"
     status: &'static str,
-    /// Why it is not verified: no_origin, not_found, network, rate_limited.
+    /// Why nothing could be concluded: no_origin, not_found, no_digest,
+    /// no_releases, repo_not_found, network, rate_limited, github_error,
+    /// bad_response, file_unreadable or not_an_appimage.
     reason: Option<&'static str>,
     repo: Option<String>,
     tag: Option<String>,
@@ -173,6 +237,8 @@ pub struct AppImageVerification {
 enum Outcome {
     Verified { tag: String },
     Mismatch { tag: String },
+    /// The release has a file with this name but GitHub published no hash.
+    NoDigest,
     NotFound,
 }
 
@@ -216,6 +282,7 @@ fn evaluate(
 ) -> Outcome {
     // Releases that publish an asset with this exact name (and a digest).
     let mut same_name: Vec<(&Release, &ReleaseAsset)> = Vec::new();
+    let mut named_without_digest = false;
     for release in releases {
         for asset in &release.assets {
             if digest_matches(&asset.digest, sha256) {
@@ -223,8 +290,12 @@ fn evaluate(
                     tag: release.tag_name.clone(),
                 };
             }
-            if asset.name == file_name && asset.digest.is_some() {
-                same_name.push((release, asset));
+            if asset.name == file_name {
+                if asset.digest.is_some() {
+                    same_name.push((release, asset));
+                } else {
+                    named_without_digest = true;
+                }
             }
         }
     }
@@ -243,7 +314,11 @@ fn evaluate(
             };
         }
     }
-    Outcome::NotFound
+    if named_without_digest && same_name.is_empty() {
+        Outcome::NoDigest
+    } else {
+        Outcome::NotFound
+    }
 }
 
 fn hash_file(path: &Path) -> Result<String, String> {
@@ -284,62 +359,95 @@ async fn fetch_releases(origin: &GithubOrigin) -> Result<Vec<Release>, &'static 
         .await
         .map_err(|_| "network")?;
     let status = response.status();
-    if status == 403 || status == 429 {
+    let out_of_quota = response
+        .headers()
+        .get("x-ratelimit-remaining")
+        .and_then(|v| v.to_str().ok())
+        == Some("0");
+    if status == 429 || (status == 403 && out_of_quota) {
         return Err("rate_limited");
     }
+    if status == 404 || status == 410 || status == 451 {
+        return Err("repo_not_found");
+    }
     if !status.is_success() {
-        return Err("not_found");
+        return Err("github_error");
     }
     let body = response.text().await.map_err(|_| "network")?;
-    let releases: Vec<Release> = serde_json::from_str(&body).map_err(|_| "network")?;
+    let releases: Vec<Release> = serde_json::from_str(&body).map_err(|_| "bad_response")?;
     if let Ok(mut cache) = RELEASES_CACHE.lock() {
         cache.insert(key, (Instant::now(), releases.clone()));
     }
     Ok(releases)
 }
 
-/// Verifies a local AppImage against its GitHub origin.
+/// Verifies a local AppImage against its GitHub origin. Every failure comes
+/// back as an `unverifiable` result with a reason, so the UI can explain it.
 #[tauri::command]
-pub async fn verify_appimage(path: String) -> Result<AppImageVerification, String> {
+pub async fn verify_appimage(
+    path: String,
+    repo: Option<String>,
+) -> Result<AppImageVerification, String> {
     let file = std::path::PathBuf::from(&path);
+    let unverifiable = |reason: &'static str, repo_name: Option<String>, sha256: String| {
+        AppImageVerification {
+            status: "unverifiable",
+            reason: Some(reason),
+            repo: repo_name,
+            tag: None,
+            sha256,
+        }
+    };
+
     let hashed = {
         let file = file.clone();
         tokio::task::spawn_blocking(move || {
+            if !file.is_file() {
+                return Err("file_unreadable");
+            }
             if !crate::appimage::has_appimage_magic(&file) {
-                return Err("not_an_appimage".to_string());
+                return Err("not_an_appimage");
             }
             let modified = fs::metadata(&file)
                 .and_then(|m| m.modified())
                 .ok()
                 .and_then(|m| m.duration_since(std::time::UNIX_EPOCH).ok())
                 .map_or(0, |d| d.as_secs());
-            Ok((hash_file(&file)?, read_origin(&file), modified))
+            let sha256 = hash_file(&file).map_err(|_| "file_unreadable")?;
+            Ok((sha256, read_origin(&file), modified))
         })
         .await
-        .map_err(|e| format!("Verification task failed: {}", e))??
+        .map_err(|e| format!("Verification task failed: {}", e))?
     };
-    let (sha256, origin, modified) = hashed;
+    let (sha256, origin, modified) = match hashed {
+        Ok(values) => values,
+        Err(reason) => return Ok(unverifiable(reason, None, String::new())),
+    };
     let file_name = file
         .file_name()
         .map(|n| n.to_string_lossy().to_string())
         .unwrap_or_default();
 
-    let unverifiable = |reason, repo: Option<String>| AppImageVerification {
-        status: "unverifiable",
-        reason: Some(reason),
-        repo,
-        tag: None,
-        sha256: sha256.clone(),
+    // A repository chosen by the user takes the place of the one the file
+    // declares (which may be missing).
+    let origin = match repo.as_deref() {
+        Some(typed) => match parse_repo_input(typed) {
+            Some(parsed) => Some(parsed),
+            None => return Ok(unverifiable("invalid_repo", None, sha256)),
+        },
+        None => origin,
     };
-
     let Some(origin) = origin else {
-        return Ok(unverifiable("no_origin", None));
+        return Ok(unverifiable("no_origin", None, sha256));
     };
     let repo = format!("{}/{}", origin.owner, origin.repo);
     let releases = match fetch_releases(&origin).await {
         Ok(r) => r,
-        Err(reason) => return Ok(unverifiable(reason, Some(repo))),
+        Err(reason) => return Ok(unverifiable(reason, Some(repo), sha256)),
     };
+    if releases.is_empty() {
+        return Ok(unverifiable("no_releases", Some(repo), sha256));
+    }
 
     Ok(match evaluate(&sha256, &file_name, modified, &releases) {
         Outcome::Verified { tag } => AppImageVerification {
@@ -356,7 +464,45 @@ pub async fn verify_appimage(path: String) -> Result<AppImageVerification, Strin
             tag: Some(tag),
             sha256,
         },
-        Outcome::NotFound => unverifiable("not_found", Some(repo)),
+        Outcome::NoDigest => unverifiable("no_digest", Some(repo), sha256),
+        Outcome::NotFound => unverifiable("not_found", Some(repo), sha256),
+    })
+}
+
+/// Compares the file with a SHA-256 the user obtained from a source they trust
+/// (the project's site, a `.sha256` file). Needs no network.
+#[tauri::command]
+pub async fn compare_appimage_hash(
+    path: String,
+    expected: String,
+) -> Result<AppImageVerification, String> {
+    let Some(expected) = extract_sha256(&expected) else {
+        return Err("invalid_hash".to_string());
+    };
+    let file = std::path::PathBuf::from(&path);
+    let hashed = tokio::task::spawn_blocking(move || {
+        if !crate::appimage::has_appimage_magic(&file) {
+            return Err("not_an_appimage");
+        }
+        hash_file(&file).map_err(|_| "file_unreadable")
+    })
+    .await
+    .map_err(|e| format!("Verification task failed: {}", e))?;
+    Ok(match hashed {
+        Ok(sha256) => AppImageVerification {
+            status: if sha256 == expected { "verified" } else { "mismatch" },
+            reason: None,
+            repo: None,
+            tag: None,
+            sha256,
+        },
+        Err(reason) => AppImageVerification {
+            status: "unverifiable",
+            reason: Some(reason),
+            repo: None,
+            tag: None,
+            sha256: String::new(),
+        },
     })
 }
 
@@ -396,6 +542,57 @@ mod tests {
         assert!(parse_update_info("zsync|https://example.com/a.zsync").is_none());
         assert!(parse_update_info("gh-releases-zsync|../x|repo|t|p").is_none());
         assert!(parse_update_info("").is_none());
+    }
+
+    #[test]
+    fn parses_repositories_typed_by_the_user() {
+        for input in [
+            "cemu-project/Cemu",
+            "github.com/cemu-project/Cemu",
+            "https://github.com/cemu-project/Cemu",
+            "https://github.com/cemu-project/Cemu.git",
+            "https://github.com/cemu-project/Cemu/releases/tag/v2.6",
+            "  cemu-project/Cemu  ",
+        ] {
+            let o = parse_repo_input(input).unwrap_or_else(|| panic!("{input}"));
+            assert_eq!((o.owner.as_str(), o.repo.as_str()), ("cemu-project", "Cemu"));
+        }
+        for input in [
+            "",
+            "Cemu",
+            "a/b c",
+            "../x/y",
+            "https://gitlab.com/a/b",
+            "https://example.com/a/b",
+        ] {
+            assert!(parse_repo_input(input).is_none(), "{input}");
+        }
+    }
+
+    #[test]
+    fn suggests_the_repository_from_appstream() {
+        let xml = r#"<component>
+            <url type="homepage">https://cemu.info</url>
+            <url type="bugtracker">https://github.com/cemu-project/Cemu/issues</url>
+            <url type="vcs-browser">https://github.com/cemu-project/Cemu</url>
+        </component>"#;
+        assert_eq!(github_repo_from_text(xml).as_deref(), Some("cemu-project/Cemu"));
+        // the homepage beats a random link
+        let xml = r#"<description>fork of github.com/other/thing</description>
+            <url type="homepage">https://github.com/me/app</url>"#;
+        assert_eq!(github_repo_from_text(xml).as_deref(), Some("me/app"));
+        assert_eq!(github_repo_from_text("<url>https://example.com</url>"), None);
+    }
+
+    #[test]
+    fn extracts_a_sha256_from_pasted_text() {
+        let h = "0c20c4aeb800bb13d9bab9474ef45a6f8fcde6402cad9b32ac2a1bbd03186313";
+        assert_eq!(extract_sha256(h).as_deref(), Some(h));
+        assert_eq!(extract_sha256(&format!("sha256:{}", h.to_uppercase())).as_deref(), Some(h));
+        assert_eq!(extract_sha256(&format!("{h}  Cemu-2.6-x86_64.AppImage")).as_deref(), Some(h));
+        assert_eq!(extract_sha256(&format!("{h} *Cemu.AppImage\n")).as_deref(), Some(h));
+        assert_eq!(extract_sha256("not a hash"), None);
+        assert_eq!(extract_sha256(&h[..63]), None);
     }
 
     #[test]
@@ -446,6 +643,6 @@ mod tests {
         assert_eq!(evaluate("aaa", "Renamed.AppImage", T0, &releases), Outcome::NotFound);
         // asset published without a digest (old release)
         let old = [release("v0", &[("A-0.AppImage", None)])];
-        assert_eq!(evaluate("aaa", "A-0.AppImage", T0, &old), Outcome::NotFound);
+        assert_eq!(evaluate("aaa", "A-0.AppImage", T0, &old), Outcome::NoDigest);
     }
 }
