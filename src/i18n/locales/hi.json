@@ -597,5 +597,17 @@
     },
     "disabledTitle": ".deb समर्थन बंद है",
     "disabledMessage": ".deb फ़ाइलें खोलने के लिए इसे सेटिंग्स में चालू करें।"
+  },
+  "appImages": {
+    "launch": "Open",
+    "emptyTitle": "Where do you keep your AppImages?",
+    "emptyMessage": "Choose the folder where you store them and Klia Store will list them here, ready to open.",
+    "chooseFolder": "Choose folder",
+    "changeFolder": "Change folder",
+    "rescan": "Rescan",
+    "folderLabel": "Folder: {{folder}}",
+    "folderMissing": "That folder no longer exists. Choose another one.",
+    "launchFailed": "Could not open the app.",
+    "noneFound": "No AppImages found in this folder"
   }
 }

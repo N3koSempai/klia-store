@@ -598,5 +598,17 @@
     },
     "disabledTitle": "El soporte .deb está desactivado",
     "disabledMessage": "Actívalo en Ajustes para abrir archivos .deb."
+  },
+  "appImages": {
+    "launch": "Abrir",
+    "emptyTitle": "¿Dónde guardas tus AppImage?",
+    "emptyMessage": "Elige la carpeta donde los almacenas y Klia Store los mostrará aquí, listos para abrir.",
+    "chooseFolder": "Elegir carpeta",
+    "changeFolder": "Cambiar carpeta",
+    "rescan": "Volver a buscar",
+    "folderLabel": "Carpeta: {{folder}}",
+    "folderMissing": "Esa carpeta ya no existe. Elige otra.",
+    "launchFailed": "No se pudo abrir la app.",
+    "noneFound": "No se encontraron AppImage en esta carpeta"
   }
 }

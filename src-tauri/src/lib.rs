@@ -1,5 +1,6 @@
 #[macro_use]
 mod macros;
+mod appimage;
 mod backup;
 mod donations;
 mod github_release;
@@ -2134,6 +2135,8 @@ pub fn run() {
             deb_updates::plan_deb_updates,
             deb_updates::apply_deb_updates,
             deb_updates::refresh_deb_sources,
+            appimage::scan_appimages,
+            appimage::launch_appimage,
             local_deb::inspect_local_deb,
             local_deb::check_local_deb_dependencies,
             local_deb::install_local_deb,

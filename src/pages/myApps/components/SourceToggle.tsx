@@ -1,31 +1,35 @@
 import { ToggleButton, ToggleButtonGroup } from "@mui/material";
 import { lines, neutral } from "../../../theme/tokens";
 
-export type AppSource = "flatpak" | "deb";
+export type AppSource = "flatpak" | "deb" | "appimage";
 
 interface SourceToggleProps {
 	value: AppSource;
 	onChange: (source: AppSource) => void;
 	/** Actualizaciones pendientes por fuente. */
-	updates?: Record<AppSource, number>;
+	updates?: Partial<Record<AppSource, number>>;
+	/** Fuentes disponibles; Deb solo existe en sistemas con soporte. */
+	sources: AppSource[];
 }
 
 const SOURCES: Array<{ value: AppSource; label: string }> = [
 	{ value: "flatpak", label: "Flatpak" },
 	{ value: "deb", label: "Deb" },
+	{ value: "appimage", label: "AppImage" },
 ];
 
 export const SourceToggle = ({
 	value,
 	onChange,
 	updates,
+	sources,
 }: SourceToggleProps) => (
 	<ToggleButtonGroup
 		value={value}
 		exclusive
 		onChange={(_event, next) => {
-			if (next !== "flatpak" && next !== "deb") return;
-			onChange(next);
+			if (!SOURCES.some((source) => source.value === next)) return;
+			onChange(next as AppSource);
 		}}
 		size="small"
 		aria-label="app source"
@@ -37,27 +41,29 @@ export const SourceToggle = ({
 			p: 0.5,
 		}}
 	>
-		{SOURCES.map((source) => (
-			<ToggleButton
-				key={source.value}
-				value={source.value}
-				sx={{
-					textTransform: "none",
-					fontWeight: 600,
-					px: 2,
-					py: 0.5,
-					border: "none",
-					borderRadius: 1.5,
-					"&.Mui-selected": {
-						bgcolor: "primary.main",
-						color: neutral[1000],
-						"&:hover": { bgcolor: "primary.main" },
-					},
-				}}
-			>
-				{source.label}
-				{!!updates?.[source.value] && ` (${updates[source.value]})`}
-			</ToggleButton>
-		))}
+		{SOURCES.filter((source) => sources.includes(source.value)).map(
+			(source) => (
+				<ToggleButton
+					key={source.value}
+					value={source.value}
+					sx={{
+						textTransform: "none",
+						fontWeight: 600,
+						px: 2,
+						py: 0.5,
+						border: "none",
+						borderRadius: 1.5,
+						"&.Mui-selected": {
+							bgcolor: "primary.main",
+							color: neutral[1000],
+							"&:hover": { bgcolor: "primary.main" },
+						},
+					}}
+				>
+					{source.label}
+					{!!updates?.[source.value] && ` (${updates[source.value]})`}
+				</ToggleButton>
+			),
+		)}
 	</ToggleButtonGroup>
 );
