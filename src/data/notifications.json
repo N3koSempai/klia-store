@@ -1,5 +1,14 @@
 [
 	{
+		"id": "appimage-section-2026-12",
+		"title": "AppImage is now in Klia Store",
+		"content": "Klia Store now has an AppImage section: browse your AppImages, verify them, add them to your menu and remove them whenever you want.",
+		"date": "2026-12-16",
+		"priority": "high",
+		"announcement": "appimage",
+		"popup": true
+	},
+	{
 		"id": "3d-analytics-feature",
 		"title": "New 3D System Analytics!",
 		"content": "Discover your system's heart with our new immersive 3D Analytics. Visualize your apps in a dynamic data cube and explore permissions like never before. Access it via the bar chart icon (📊) on the home screen!",

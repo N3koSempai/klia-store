@@ -33,6 +33,7 @@ import { useUninstallApp } from "../../hooks/useUninstallApp";
 import { useUpdateAll } from "../../hooks/useUpdateAll";
 import { useUpdateApp } from "../../hooks/useUpdateApp";
 import { refreshInstalledPackages } from "../../services/installedPackages";
+import { useAppImageStore } from "../../store/appImageStore";
 import { useDebSupportEnabled } from "../../store/debSupportStore";
 import { useInstalledAppsStore } from "../../store/installedAppsStore";
 import { brand, hues, lines, neutral, status } from "../../theme/tokens";
@@ -42,8 +43,9 @@ import { resolveGithubRepoForUpdate } from "../../utils/githubReleaseApps";
 import { sortDebApps, sortInstalledApps } from "../../utils/installedApps";
 import { checkAvailableUpdates } from "../../utils/updateChecker";
 import { AppCardWrapper } from "./components/AppCardWrapper";
+import { AppImageSection } from "./components/AppImageSection";
 import { InstalledAppCard } from "./components/InstalledAppCard";
-import { SourceToggle } from "./components/SourceToggle";
+import { type AppSource, SourceToggle } from "./components/SourceToggle";
 import { useDebApps } from "./hooks/useDebApps";
 import { useDebUpdates } from "./hooks/useDebUpdates";
 
@@ -88,9 +90,11 @@ export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
 	);
 
 	// Fuente activa: "flatpak" (comportamiento actual) o "deb" (apps .deb).
-	const [selectedSource, setSource] = useState<"flatpak" | "deb">("flatpak");
+	const [selectedSource, setSource] = useState<AppSource>("flatpak");
 	const debEnabled = useDebSupportEnabled();
-	const source = debEnabled ? selectedSource : "flatpak";
+	const source: AppSource =
+		!debEnabled && selectedSource === "deb" ? "flatpak" : selectedSource;
+	const appImageCount = useAppImageStore((state) => state.apps?.length ?? 0);
 	const { debApps, isLoadingDebs, loadDebApps } = useDebApps();
 	const {
 		statuses: debStatuses,
@@ -465,7 +469,11 @@ export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
 	});
 
 	const displayedCount =
-		source === "deb" ? (debApps?.length ?? 0) : installedApps.length;
+		source === "deb"
+			? (debApps?.length ?? 0)
+			: source === "appimage"
+				? appImageCount
+				: installedApps.length;
 
 	return (
 		<Box
@@ -544,13 +552,16 @@ export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
 							</Typography>
 
 							{/* Selector de fuente: Flatpak (actual) / Deb */}
-							{debEnabled && (
-								<SourceToggle
-									value={source}
-									onChange={setSource}
-									updates={{ flatpak: flatpakCount, deb: debCount }}
-								/>
-							)}
+							<SourceToggle
+								value={source}
+								onChange={setSource}
+								sources={
+									debEnabled
+										? ["flatpak", "deb", "appimage"]
+										: ["flatpak", "appimage"]
+								}
+								updates={{ flatpak: flatpakCount, deb: debCount }}
+							/>
 						</Box>
 					</Stack>
 
@@ -656,7 +667,9 @@ export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
 				</Box>
 
 				{/* Apps grid - simple CSS grid for better performance */}
-				{source === "deb" ? (
+				{source === "appimage" ? (
+					<AppImageSection />
+				) : source === "deb" ? (
 					isLoadingDebs ? (
 						<Box sx={{ textAlign: "center", py: 8 }}>
 							<CircularProgress />

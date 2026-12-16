@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useDebAppsStore } from "../store/debAppsStore";
+import { useDebSupportEnabled } from "../store/debSupportStore";
 import { useInstalledAppsStore } from "../store/installedAppsStore";
 
 // Tiempo máximo (desde que arrancó la app) que se espera a que respondan las
@@ -18,6 +20,14 @@ const remainingMs = () =>
  */
 export const useUpdateBadgeCount = (): number => {
 	const updateCount = useInstalledAppsStore((state) => state.updateCount);
+	const debEnabled = useDebSupportEnabled();
+	// Updates .deb ya detectadas (se llenan cuando se revisa la pestaña Deb).
+	const debCount = useDebAppsStore((state) =>
+		debEnabled
+			? (state.checkResult?.report?.packages.filter((p) => p.state === "update")
+					.length ?? 0)
+			: 0,
+	);
 	const settled = useInstalledAppsStore(
 		(state) => !state.isLoadingUpdates && state.githubUpdatesSettled,
 	);
@@ -29,5 +39,5 @@ export const useUpdateBadgeCount = (): number => {
 		return () => clearTimeout(id);
 	}, [settled, timedOut]);
 
-	return settled || timedOut ? updateCount : 0;
+	return (settled || timedOut ? updateCount : 0) + debCount;
 };

@@ -295,7 +295,40 @@
     "title": "Notifications",
     "noNotifications": "No notifications",
     "label": "Notifications",
-    "labelWithCount": "Notifications, {{count}} unread"
+    "labelWithCount": "Notifications, {{count}} unread",
+    "close": "Close",
+    "gotIt": "Got it",
+    "announcements": {
+      "appimage": {
+        "title": "AppImage is now in Klia Store",
+        "intro": "Keep all your AppImages in one place. Pick your folder and Klia Store takes care of the rest.",
+        "features": {
+          "browse": {
+            "title": "Your library",
+            "text": "See your apps with their real name, icon and description, and open them right away."
+          },
+          "verify": {
+            "title": "Verification",
+            "text": "Check that each file is the one its author published and spot altered files."
+          },
+          "install": {
+            "title": "Installation",
+            "text": "Add an app to your system's menu with one click."
+          },
+          "uninstall": {
+            "title": "Uninstall",
+            "text": "Remove it from the menu, hide it from the list or delete it with its data."
+          }
+        },
+        "thanks": "Thank you for using Klia Store.",
+        "noTracking": "Klia Store has no tracking.",
+        "supportTitle": "Support the project",
+        "supportText": "A review or a star helps more people discover Klia Store.",
+        "telegram": "Klia channel",
+        "review": "Review on AlternativeTo",
+        "star": "Star on GitHub"
+      }
+    }
   },
   "releaseNotes": {
     "noNotes": "No release notes available",
@@ -598,5 +631,151 @@
     },
     "disabledTitle": "Deb support is disabled",
     "disabledMessage": "Enable it in Settings to open .deb files."
+  },
+  "appImages": {
+    "launch": "Open",
+    "emptyTitle": "Where do you keep your AppImages?",
+    "emptyMessage": "Choose the folder where you store them and Klia Store will list them here, ready to open.",
+    "chooseFolder": "Choose folder",
+    "changeFolder": "Change folder",
+    "rescan": "Scan again",
+    "folderMissing": "That folder no longer exists. Choose another one.",
+    "launchFailed": "Could not open the app.",
+    "noneFound": "No AppImages found in this folder",
+    "folderCaption": "Library folder",
+    "subfolders": "Subfolders are included.",
+    "noneFoundHint": "Add .AppImage files to this folder, or choose a different one.",
+    "category": {
+      "AudioVideo": "Audio & Video",
+      "Audio": "Audio",
+      "Video": "Video",
+      "Development": "Development",
+      "Education": "Education",
+      "Game": "Games",
+      "Graphics": "Graphics",
+      "Network": "Internet",
+      "Office": "Office",
+      "Science": "Science",
+      "System": "System",
+      "Utility": "Utilities"
+    },
+    "verification": {
+      "status": {
+        "verified": "Verified",
+        "unverifiable": "Can't verify",
+        "mismatch": "Modified",
+        "unchecked": "Unverified",
+        "verifying": "Verifying…",
+        "verifiedManual": "Verified by you"
+      },
+      "bannerTitle": "Verify your AppImages?",
+      "bannerText": "Klia Store compares each file with the one its author published on GitHub, to detect files that were altered.",
+      "verifyNow": "Verify now",
+      "notNow": "Not now",
+      "verifyAll": "Verify all",
+      "progress": "Verifying {{done}} of {{total}}…",
+      "titleUnchecked": "This app isn't verified",
+      "textUnchecked": "{{name}} hasn't been checked against its author's release. A tampered AppImage could run malicious code on your computer.",
+      "titleVerifying": "Verifying {{name}}…",
+      "textVerifying": "Comparing the file with the release published on GitHub.",
+      "titleVerified": "Verified",
+      "textVerified": "This file is identical to release {{tag}} of {{repo}}.",
+      "titleUnverifiable": "Couldn't verify this app",
+      "titleMismatch": "This file was modified",
+      "textMismatch": "It does not match what the author published as {{tag}} in {{repo}}. Don't open it unless you know why it changed.",
+      "reason": {
+        "no_origin": "This AppImage doesn't say where it comes from, so there is nothing to compare it with.",
+        "not_found": "The file doesn't match any published release of {{repo}}. It may be renamed, very old or from a version that isn't listed.",
+        "network": "Couldn't reach GitHub. Check your connection and try again.",
+        "rate_limited": "GitHub is limiting requests right now. Try again in a few minutes.",
+        "unknown": "The check could not be completed.",
+        "no_digest": "GitHub has this file in the release but never published a hash for it (common with older uploads), so it can't be compared.",
+        "no_releases": "{{repo}} has no published releases to compare with.",
+        "repo_not_found": "The repository {{repo}} no longer exists or isn't public, so there is nothing to compare with.",
+        "github_error": "GitHub had a problem answering. Try again in a moment.",
+        "bad_response": "GitHub's answer couldn't be understood. Try again later.",
+        "file_unreadable": "The file couldn't be read. It may have been moved, deleted or its permissions changed.",
+        "not_an_appimage": "This file is no longer a valid AppImage.",
+        "invalid_repo": "That repository isn't valid."
+      },
+      "verify": "Verify",
+      "verifyAgain": "Verify again",
+      "cancel": "Cancel",
+      "openAnyway": "Open anyway",
+      "openAtRisk": "Open at my own risk",
+      "details": {
+        "file": "File",
+        "source": "Source",
+        "release": "Release",
+        "copy": "Copy",
+        "copied": "Copied"
+      },
+      "batchFailed": "{{count}} apps couldn't be checked.",
+      "manual": {
+        "toggle": "Verify manually",
+        "risk": "This check is only as trustworthy as the source you choose. A tampered AppImage can name a different repository, and a repository or hash taken from the same place you downloaded the file from may have been changed too. Use a source you know and trust, such as the project's official page.",
+        "modeRepo": "GitHub repository",
+        "modeHash": "SHA-256 hash",
+        "repoLabel": "Repository",
+        "repoPlaceholder": "owner/repository",
+        "repoHelp": "Example: cemu-project/Cemu, or paste its GitHub link.",
+        "repoInvalid": "Enter it as owner/repository or paste the GitHub link.",
+        "hashLabel": "Expected SHA-256",
+        "hashPlaceholder": "Paste the hash published by the author",
+        "hashHelp": "You can paste the whole line from a .sha256 file.",
+        "hashInvalid": "That doesn't look like a SHA-256 (64 hexadecimal characters).",
+        "suggested": "Suggested by the file: {{repo}}",
+        "suggestedNote": "The file itself named this repository. It is only a suggestion, not a guarantee.",
+        "submit": "Verify"
+      },
+      "textVerifiedHash": "It matches the SHA-256 you provided.",
+      "textMismatchHash": "It does NOT match the SHA-256 you provided. The file may have been altered, or the hash belongs to another file or version.",
+      "manualRepoNote": "Compared against {{repo}}, which you chose. This is only as reliable as that choice.",
+      "manualHashNote": "Compared against a hash you provided. This is only as reliable as where you got it."
+    },
+    "install": {
+      "install": "Install",
+      "installing": "Installing…",
+      "uninstall": "Uninstall",
+      "dialogTitle": "Uninstall {{name}}",
+      "dialogSubtitle": "Choose what to remove.",
+      "menuTitle": "Remove from the menu",
+      "menuText": "Takes it out of your system's application menu. The file stays in your folder and in Klia Store.",
+      "listTitle": "Remove from the list",
+      "listText": "Stops showing it in Klia Store and takes it out of the menu. The file is not deleted. You can show hidden apps again from the folder bar.",
+      "deleteTitle": "Delete the app and its data",
+      "deleteText": "Permanently deletes the AppImage file and the data it created. This can't be undone.",
+      "dataTitle": "Data found",
+      "dataLoading": "Looking for its data…",
+      "dataNone": "No data folders were found for this app. Only the file will be deleted.",
+      "dataWarn": "This may include saved games and settings.",
+      "fileLabel": "App file",
+      "kind": {
+        "config": "Settings",
+        "share": "App data",
+        "cache": "Cache",
+        "portable": "Portable data"
+      },
+      "confirmMenu": "Remove from menu",
+      "confirmList": "Remove from list",
+      "confirmDelete": "Delete permanently",
+      "cancel": "Cancel",
+      "working": "Working…",
+      "addToMenu": "Add to menu",
+      "addAnyway": "Add anyway",
+      "addAtRisk": "Add at my own risk",
+      "showHidden": "Show hidden ({{count}})",
+      "added": "{{name}} was added to your menu.",
+      "removedMenu": "{{name}} was removed from the menu.",
+      "removedList": "{{name}} was removed from the list.",
+      "deleted": "{{name}} was deleted.",
+      "deletedPartial": "{{name}} was deleted, but {{count}} item(s) couldn't be removed.",
+      "error": {
+        "write_failed": "Couldn't write to your menu folder.",
+        "path_unresolved": "Couldn't work out where this file is on your system.",
+        "not_an_appimage": "This file is no longer a valid AppImage.",
+        "unknown": "Something went wrong. Try again."
+      }
+    }
   }
 }
