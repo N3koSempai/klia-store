@@ -1,7 +1,6 @@
 import AddCircleOutline from "@mui/icons-material/AddCircleOutline";
 import DeleteOutline from "@mui/icons-material/DeleteOutline";
 import Inventory2Outlined from "@mui/icons-material/Inventory2Outlined";
-import LockOutlined from "@mui/icons-material/LockOutlined";
 import RateReviewOutlined from "@mui/icons-material/RateReviewOutlined";
 import StarBorderRounded from "@mui/icons-material/StarBorderRounded";
 import Telegram from "@mui/icons-material/Telegram";
@@ -111,7 +110,7 @@ export const announcementTitleKey = (kind: string) =>
 	`notifications.announcements.${kind}.title`;
 
 // Anuncio de una función nueva. De arriba abajo: qué es (centrado), qué se
-// puede hacer (tarjetas alineadas en cuadrícula), un agradecimiento (centrado) y,
+// puede hacer (lista con viñetas), un agradecimiento (centrado) y,
 // mucho más discretas, tres formas de apoyar el proyecto.
 export const NotificationAnnouncement = ({
 	kind,
@@ -155,68 +154,40 @@ export const NotificationAnnouncement = ({
 				</Typography>
 			)}
 
-			<Box
-				sx={{
-					display: "grid",
-					gridTemplateColumns: wide ? "repeat(2, 1fr)" : "1fr",
-					gap: wide ? 2 : 1.5,
-				}}
+			<Stack
+				component="ul"
+				spacing={1.75}
+				sx={{ listStyle: "none", m: 0, p: 0 }}
 			>
 				{(FEATURES[kind] ?? []).map(({ key, icon }) => (
 					<Box
+						component="li"
 						key={key}
-						sx={{
-							display: "flex",
-							flexDirection: wide ? "column" : "row",
-							alignItems: "flex-start",
-							gap: 1.5,
-							// En la campanita van como filas simples, sin tarjeta, para que
-							// el anuncio no sea larguísimo.
-							...(wide
-								? {
-										p: 2,
-										borderRadius: 3,
-										border: `1px solid ${lines.default}`,
-										backgroundColor: lines.subtle,
-									}
-								: {}),
-						}}
+						sx={{ display: "flex", alignItems: "flex-start", gap: 1.5 }}
 					>
-						<IconBadge size={36}>{icon}</IconBadge>
-						<Box>
-							<Typography
-								sx={{ fontSize: "0.875rem", fontWeight: 600, lineHeight: 1.4 }}
+						<IconBadge size={32}>{icon}</IconBadge>
+						<Typography
+							color="text.secondary"
+							sx={{ fontSize: "0.8125rem", lineHeight: 1.6 }}
+						>
+							<Box
+								component="span"
+								sx={{ color: "text.primary", fontWeight: 600 }}
 							>
 								{t(`${base}.features.${key}.title`)}
-							</Typography>
-							<Typography
-								color="text.secondary"
-								sx={{ fontSize: "0.8125rem", lineHeight: 1.6, mt: 0.5 }}
-							>
-								{t(`${base}.features.${key}.text`)}
-							</Typography>
-						</Box>
+							</Box>
+							{" — "}
+							{t(`${base}.features.${key}.text`)}
+						</Typography>
 					</Box>
 				))}
-			</Box>
+			</Stack>
 
 			<Divider sx={{ borderColor: lines.subtle }} />
 
 			<Stack alignItems="center" spacing={0.5} sx={{ textAlign: "center" }}>
 				<Typography sx={{ fontSize: "0.875rem", fontWeight: 600 }}>
 					{t(`${base}.thanks`)}
-				</Typography>
-				<Typography
-					color="text.secondary"
-					sx={{
-						display: "flex",
-						alignItems: "center",
-						gap: 0.5,
-						fontSize: "0.8125rem",
-					}}
-				>
-					<LockOutlined sx={{ fontSize: 14 }} />
-					{t(`${base}.noTracking`)}
 				</Typography>
 			</Stack>
 

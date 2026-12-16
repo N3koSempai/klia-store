@@ -23,7 +23,7 @@ interface AboutModalProps {
 }
 
 const PROJECT_HOME_URL = "https://kliahub.xyz/";
-const UPDATES_CHANNEL_URL = "https://t.me/klia_software";
+const UPDATES_CHANNEL_URL = "https://t.me/kliasoftware";
 const LICENSE_URL =
 	"https://github.com/N3koSempai/KliaStore/blob/master/LICENSE.md";
 const CONTRIBUTING_URL =
