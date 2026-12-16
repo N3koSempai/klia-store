@@ -11,12 +11,13 @@ import {
 	Stack,
 	Typography,
 } from "@mui/material";
-import { invoke } from "@tauri-apps/api/core";
+import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { memo, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
 	type AppImageEntry,
+	type AppImageMeta,
 	useAppImageStore,
 } from "../../../store/appImageStore";
 import { lines } from "../../../theme/tokens";
@@ -35,14 +36,34 @@ const pickFolder = async (): Promise<string | null> => {
 	return typeof selected === "string" ? selected : null;
 };
 
+// Deshace el doble encoding que a veces traen las URLs de assets (mismo ajuste
+// que la caché de imágenes de Flatpak).
+const assetUrl = (path: string): string => {
+	const url = convertFileSrc(path);
+	if (!url.includes("%2F")) return url;
+	const parsed = new URL(url);
+	return `${parsed.protocol}//${parsed.host}${decodeURIComponent(parsed.pathname)}`;
+};
+
 interface CardProps {
 	app: AppImageEntry;
+	meta?: AppImageMeta;
 	onLaunch: (path: string) => void;
 	launching: boolean;
 }
 
-const AppImageCardComponent = ({ app, onLaunch, launching }: CardProps) => {
+const AppImageCardComponent = ({
+	app,
+	meta,
+	onLaunch,
+	launching,
+}: CardProps) => {
 	const { t } = useTranslation();
+	const [iconFailed, setIconFailed] = useState(false);
+	const name = meta?.name || app.name;
+	const version = meta?.version || app.version;
+	const iconSrc =
+		meta?.icon_path && !iconFailed ? assetUrl(meta.icon_path) : null;
 	return (
 		<Card variant="outlined" sx={{ height: "100%", bgcolor: "transparent" }}>
 			<CardContent
@@ -68,9 +89,18 @@ const AppImageCardComponent = ({ app, onLaunch, launching }: CardProps) => {
 						color: "text.secondary",
 					}}
 				>
-					<Typography sx={{ fontSize: "1.75rem", fontWeight: 700 }}>
-						{app.name.charAt(0).toUpperCase()}
-					</Typography>
+					{iconSrc ? (
+						<img
+							src={iconSrc}
+							alt={name}
+							onError={() => setIconFailed(true)}
+							style={{ width: "100%", height: "100%", objectFit: "contain" }}
+						/>
+					) : (
+						<Typography sx={{ fontSize: "1.75rem", fontWeight: 700 }}>
+							{name.charAt(0).toUpperCase()}
+						</Typography>
+					)}
 				</Box>
 				<Typography
 					variant="h6"
@@ -79,10 +109,10 @@ const AppImageCardComponent = ({ app, onLaunch, launching }: CardProps) => {
 					align="center"
 					sx={{ fontSize: "1rem", wordBreak: "break-word" }}
 				>
-					{app.name}
+					{name}
 				</Typography>
 				<Typography variant="caption" color="text.secondary" align="center">
-					{[app.version, formatBytes(app.size)].filter(Boolean).join(" · ")}
+					{[version, formatBytes(app.size)].filter(Boolean).join(" · ")}
 				</Typography>
 				<Box sx={{ flexGrow: 1 }} />
 				<Button
@@ -114,6 +144,7 @@ export const AppImageSection = () => {
 	const folder = useAppImageStore((s) => s.folder);
 	const apps = useAppImageStore((s) => s.apps);
 	const isScanning = useAppImageStore((s) => s.isScanning);
+	const meta = useAppImageStore((s) => s.meta);
 	const error = useAppImageStore((s) => s.error);
 	const setFolder = useAppImageStore((s) => s.setFolder);
 	const scan = useAppImageStore((s) => s.scan);
@@ -249,11 +280,16 @@ export const AppImageSection = () => {
 					}}
 				>
 					{[...(apps ?? [])]
-						.sort((a, b) => a.name.localeCompare(b.name))
+						.sort((a, b) =>
+							(meta[a.path]?.name || a.name).localeCompare(
+								meta[b.path]?.name || b.name,
+							),
+						)
 						.map((app) => (
 							<AppImageCard
 								key={app.path}
 								app={app}
+								meta={meta[app.path]}
 								onLaunch={handleLaunch}
 								launching={launchingPath === app.path}
 							/>

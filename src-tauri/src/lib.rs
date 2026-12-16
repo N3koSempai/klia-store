@@ -2137,6 +2137,7 @@ pub fn run() {
             deb_updates::refresh_deb_sources,
             appimage::scan_appimages,
             appimage::launch_appimage,
+            appimage::get_appimage_meta,
             local_deb::inspect_local_deb,
             local_deb::check_local_deb_dependencies,
             local_deb::install_local_deb,
