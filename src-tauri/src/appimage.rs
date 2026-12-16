@@ -28,12 +28,16 @@ pub struct AppImageEntry {
     /// Version guessed from the file name; empty when none is recognizable.
     version: String,
     size: u64,
+    /// Modification time (seconds since the epoch); with `size` it tells a
+    /// replaced file from the one that was verified.
+    modified: u64,
     executable: bool,
 }
 
-/// True when the file starts like an AppImage: an ELF binary whose padding
-/// carries the `AI` marker followed by the type (1 or 2) at offset 8.
-fn has_appimage_magic(path: &Path) -> bool {
+/// True when the file is an AppImage: an ELF binary carrying the `AI` marker
+/// plus the type (1 or 2) at offset 8, or, for images from older runtimes that
+/// lack the marker, one with a squashfs right after the ELF sections.
+pub(crate) fn has_appimage_magic(path: &Path) -> bool {
     let mut header = [0u8; 11];
     let Ok(mut file) = fs::File::open(path) else {
         return false;
@@ -41,10 +45,11 @@ fn has_appimage_magic(path: &Path) -> bool {
     if file.read_exact(&mut header).is_err() {
         return false;
     }
-    header[..4] == [0x7f, b'E', b'L', b'F']
-        && header[8] == b'A'
-        && header[9] == b'I'
-        && (header[10] == 1 || header[10] == 2)
+    if header[..4] != [0x7f, b'E', b'L', b'F'] {
+        return false;
+    }
+    let marked = header[8] == b'A' && header[9] == b'I' && (header[10] == 1 || header[10] == 2);
+    marked || squashfs_offset(path).is_some()
 }
 
 fn is_appimage_name(name: &str) -> bool {
@@ -122,6 +127,11 @@ fn scan_dir(dir: &Path, depth: usize, out: &mut Vec<AppImageEntry>) {
                 name,
                 version,
                 size: meta.len(),
+                modified: meta
+                    .modified()
+                    .ok()
+                    .and_then(|m| m.duration_since(std::time::UNIX_EPOCH).ok())
+                    .map_or(0, |d| d.as_secs()),
                 executable: is_executable(&meta),
             });
         }
@@ -210,6 +220,9 @@ pub struct AppImageMeta {
     categories: Vec<String>,
     /// Absolute path of the icon copied into the app cache.
     icon_path: Option<String>,
+    /// `owner/repo` on GitHub, from the update information in the ELF header.
+    /// Available even for images whose file system cannot be read.
+    github_repo: Option<String>,
 }
 
 /// Where the squashfs starts: right after the ELF section header table, which
@@ -478,8 +491,15 @@ pub async fn get_appimage_meta(
             return Err("not_an_appimage".to_string());
         }
         let meta = fs::metadata(&file).map_err(|e| format!("Cannot read file: {}", e))?;
+        // The origin lives in the ELF header, so it is known even when the
+        // file system inside (e.g. DwarFS) cannot be read.
+        let github_repo = crate::appimage_verify::read_origin(&file)
+            .map(|o| format!("{}/{}", o.owner, o.repo));
         let Some((desktop, icon)) = read_metadata(&file) else {
-            return Ok(AppImageMeta::default());
+            return Ok(AppImageMeta {
+                github_repo,
+                ..AppImageMeta::default()
+            });
         };
 
         let icon_path = match icon {
@@ -505,6 +525,7 @@ pub async fn get_appimage_meta(
             comment: desktop.comment,
             categories: desktop.categories,
             icon_path,
+            github_repo,
         })
     })
     .await
