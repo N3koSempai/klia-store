@@ -327,20 +327,32 @@
     "announcements": {
       "appimage": {
         "title": "O AppImage agora está na Klia Store",
-        "intro": "Tenha todos os seus AppImages em um só lugar. Escolha a pasta onde os guarda e a Klia Store cuida do resto:",
+        "intro": "Tenha todos os seus AppImages em um só lugar. Escolha sua pasta e a Klia Store cuida do resto.",
         "features": {
-          "browse": "Veja seus aplicativos com nome, ícone e descrição reais e abra-os na hora",
-          "verify": "Confira se cada arquivo é o que o autor publicou, para identificar arquivos alterados",
-          "install": "Adicione um aplicativo ao menu do sistema com um clique",
-          "uninstall": "Remova do menu, oculte da lista ou apague junto com seus dados"
+          "browse": {
+            "title": "Sua biblioteca",
+            "text": "Veja seus aplicativos com nome, ícone e descrição reais e abra-os na hora."
+          },
+          "verify": {
+            "title": "Verificação",
+            "text": "Confira se cada arquivo é o que o autor publicou e identifique arquivos alterados."
+          },
+          "install": {
+            "title": "Instalação",
+            "text": "Adicione um aplicativo ao menu do sistema com um clique."
+          },
+          "uninstall": {
+            "title": "Desinstalação",
+            "text": "Remova do menu, oculte da lista ou apague junto com seus dados."
+          }
         },
         "thanks": "Obrigado por usar a Klia Store.",
         "noTracking": "A Klia Store não tem rastreamento.",
-        "supportIntro": "Se quiser apoiar o projeto:",
-        "telegram": "Entre no canal da Klia",
-        "review": "Deixe uma avaliação no AlternativeTo",
-        "star": "Dê uma estrela no GitHub",
-        "reviewHelp": "Uma avaliação ou uma estrela ajuda mais pessoas a descobrir a Klia Store."
+        "supportTitle": "Apoie o projeto",
+        "supportText": "Uma avaliação ou uma estrela ajuda mais pessoas a descobrir a Klia Store.",
+        "telegram": "Canal da Klia",
+        "review": "Avaliar no AlternativeTo",
+        "star": "Estrela no GitHub"
       }
     }
   },

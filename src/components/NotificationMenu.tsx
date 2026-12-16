@@ -87,7 +87,10 @@ export const NotificationMenu = ({
 
 	const renderBody = (notification: Notification) =>
 		notification.announcement ? (
-			<NotificationAnnouncement kind={notification.announcement} />
+			<NotificationAnnouncement
+				kind={notification.announcement}
+				variant="compact"
+			/>
 		) : (
 			renderContent(notification.content)
 		);

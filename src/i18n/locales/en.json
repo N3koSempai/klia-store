@@ -301,20 +301,32 @@
     "announcements": {
       "appimage": {
         "title": "AppImage is now in Klia Store",
-        "intro": "Keep all your AppImages in one place. Pick the folder where you store them and Klia Store takes care of the rest:",
+        "intro": "Keep all your AppImages in one place. Pick your folder and Klia Store takes care of the rest.",
         "features": {
-          "browse": "See your apps with their real name, icon and description, and open them right away",
-          "verify": "Check that each file is the one its author published, to spot altered files",
-          "install": "Add an app to your system's menu with one click",
-          "uninstall": "Remove it from the menu, hide it from the list, or delete it with its data"
+          "browse": {
+            "title": "Your library",
+            "text": "See your apps with their real name, icon and description, and open them right away."
+          },
+          "verify": {
+            "title": "Verification",
+            "text": "Check that each file is the one its author published and spot altered files."
+          },
+          "install": {
+            "title": "Installation",
+            "text": "Add an app to your system's menu with one click."
+          },
+          "uninstall": {
+            "title": "Uninstall",
+            "text": "Remove it from the menu, hide it from the list or delete it with its data."
+          }
         },
         "thanks": "Thank you for using Klia Store.",
         "noTracking": "Klia Store has no tracking.",
-        "supportIntro": "If you'd like to support the project:",
-        "telegram": "Join the Klia channel",
-        "review": "Review it on AlternativeTo",
-        "star": "Star it on GitHub",
-        "reviewHelp": "A review or a star helps more people discover Klia Store."
+        "supportTitle": "Support the project",
+        "supportText": "A review or a star helps more people discover Klia Store.",
+        "telegram": "Klia channel",
+        "review": "Review on AlternativeTo",
+        "star": "Star on GitHub"
       }
     }
   },

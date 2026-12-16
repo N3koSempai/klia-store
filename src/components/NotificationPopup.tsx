@@ -1,11 +1,8 @@
-import { Button } from "@mui/material";
+import { Box, Button } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Notification } from "../hooks/useNotifications";
-import {
-	announcementTitleKey,
-	NotificationAnnouncement,
-} from "./NotificationAnnouncement";
+import { NotificationAnnouncement } from "./NotificationAnnouncement";
 import { AppDialog } from "./ui/AppDialog";
 
 // Espera un momento tras abrir Inicio para no competir con la carga.
@@ -49,19 +46,21 @@ export const NotificationPopup = ({ notification, onClosed }: Props) => {
 			open={open}
 			onClose={close}
 			maxWidth="sm"
-			title={t(announcementTitleKey(current.announcement))}
+			contentPadding={4}
 			closeLabel={t("notifications.close")}
 			actions={
-				<Button
-					variant="contained"
-					onClick={close}
-					sx={{ textTransform: "none", fontWeight: 600 }}
-				>
-					{t("notifications.gotIt")}
-				</Button>
+				<Box sx={{ width: "100%", display: "flex", justifyContent: "center" }}>
+					<Button
+						variant="contained"
+						onClick={close}
+						sx={{ px: 4, textTransform: "none", fontWeight: 600 }}
+					>
+						{t("notifications.gotIt")}
+					</Button>
+				</Box>
 			}
 		>
-			<NotificationAnnouncement kind={current.announcement} />
+			<NotificationAnnouncement kind={current.announcement} variant="dialog" />
 		</AppDialog>
 	);
 };

@@ -321,20 +321,32 @@
     "announcements": {
       "appimage": {
         "title": "AppImage arrive dans Klia Store",
-        "intro": "Gardez toutes vos AppImage au même endroit. Choisissez le dossier où vous les rangez et Klia Store s'occupe du reste :",
+        "intro": "Gardez toutes vos AppImage au même endroit. Choisissez votre dossier et Klia Store s'occupe du reste.",
         "features": {
-          "browse": "Voyez vos applications avec leur vrai nom, leur icône et leur description, et ouvrez-les aussitôt",
-          "verify": "Vérifiez que chaque fichier est bien celui publié par son auteur, pour repérer les fichiers altérés",
-          "install": "Ajoutez une application au menu de votre système en un clic",
-          "uninstall": "Retirez-la du menu, masquez-la de la liste ou supprimez-la avec ses données"
+          "browse": {
+            "title": "Votre bibliothèque",
+            "text": "Voyez vos applications avec leur vrai nom, icône et description, et ouvrez-les aussitôt."
+          },
+          "verify": {
+            "title": "Vérification",
+            "text": "Vérifiez que chaque fichier est celui publié par son auteur et repérez les fichiers altérés."
+          },
+          "install": {
+            "title": "Installation",
+            "text": "Ajoutez une application au menu de votre système en un clic."
+          },
+          "uninstall": {
+            "title": "Désinstallation",
+            "text": "Retirez-la du menu, masquez-la de la liste ou supprimez-la avec ses données."
+          }
         },
         "thanks": "Merci d'utiliser Klia Store.",
         "noTracking": "Klia Store n'a aucun suivi.",
-        "supportIntro": "Si vous souhaitez soutenir le projet :",
-        "telegram": "Rejoindre le canal Klia",
-        "review": "Laisser un avis sur AlternativeTo",
-        "star": "Mettre une étoile sur GitHub",
-        "reviewHelp": "Un avis ou une étoile aide plus de monde à découvrir Klia Store."
+        "supportTitle": "Soutenir le projet",
+        "supportText": "Un avis ou une étoile aide plus de monde à découvrir Klia Store.",
+        "telegram": "Canal Klia",
+        "review": "Avis sur AlternativeTo",
+        "star": "Étoile sur GitHub"
       }
     }
   },
