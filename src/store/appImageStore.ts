@@ -3,9 +3,12 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import {
 	type AppImageVerification,
+	failureResult,
 	fingerprintOf,
 	isTransientFailure,
 	type StoredVerification,
+	type VerificationSource,
+	validVerification,
 } from "../utils/appImageVerification";
 
 export interface AppImageEntry {
@@ -29,9 +32,24 @@ export interface AppImageMeta {
 	icon_path?: string | null;
 	// "dueño/repo" de GitHub, de la información de actualización del archivo.
 	github_repo?: string | null;
+	// Repo que sugieren los metadatos del propio archivo (no es una garantía).
+	suggested_repo?: string | null;
 }
 
 const META_CONCURRENCY = 3;
+
+// Carpeta de datos que dejó la app (ver `find_appimage_data`).
+export interface AppImageData {
+	path: string;
+	kind: "config" | "share" | "cache" | "portable";
+	size_kb: number;
+}
+
+export interface DeleteReport {
+	file_deleted: boolean;
+	data_deleted: string[];
+	failed: string[];
+}
 
 interface AppImageStore {
 	// Carpeta que el usuario eligió; null = aún no eligió ninguna.
@@ -48,13 +66,39 @@ interface AppImageStore {
 	verification: Record<string, StoredVerification>;
 	// Rutas que se están verificando ahora mismo.
 	verifying: Record<string, true>;
+	// AppImage que ya están en el menú del escritorio (no se persiste: se lee
+	// del sistema, que es la fuente de verdad).
+	installed: Record<string, true>;
+	// Rutas quitadas del listado por el usuario (el archivo sigue en disco).
+	hidden: string[];
 	// Carpeta para la que el usuario ya dijo "ahora no" a verificar todo.
 	verifyPromptDismissedFor: string | null;
 	setFolder: (folder: string | null) => void;
 	scan: () => Promise<void>;
-	verify: (app: AppImageEntry) => Promise<AppImageVerification | null>;
-	verifyAll: (apps: AppImageEntry[]) => Promise<void>;
+	verify: (
+		app: AppImageEntry,
+		options?: { repo?: string },
+	) => Promise<AppImageVerification>;
+	// Compara con un SHA-256 que aporta el usuario (ya validado).
+	verifyHash: (
+		app: AppImageEntry,
+		expected: string,
+	) => Promise<AppImageVerification>;
 	dismissVerifyPrompt: () => void;
+	refreshInstalled: () => Promise<void>;
+	// Devuelve null si todo fue bien, o el código del error.
+	installToMenu: (
+		app: AppImageEntry,
+		meta?: AppImageMeta,
+	) => Promise<string | null>;
+	uninstallFromMenu: (app: AppImageEntry) => Promise<string | null>;
+	hide: (path: string) => void;
+	unhideAll: () => void;
+	deleteApp: (
+		app: AppImageEntry,
+		name: string,
+		dataPaths: string[],
+	) => Promise<DeleteReport | string>;
 }
 
 type StoreGet = () => AppImageStore;
@@ -87,6 +131,22 @@ async function loadMeta(
 	await Promise.all(Array.from({ length: META_CONCURRENCY }, worker));
 }
 
+function remember(
+	get: StoreGet,
+	set: StoreSet,
+	app: AppImageEntry,
+	result: AppImageVerification,
+	source: VerificationSource,
+) {
+	if (isTransientFailure(result)) return;
+	set({
+		verification: {
+			...get().verification,
+			[app.path]: { ...result, fingerprint: fingerprintOf(app), source },
+		},
+	});
+}
+
 export const useAppImageStore = create<AppImageStore>()(
 	persist(
 		(set, get) => ({
@@ -97,6 +157,8 @@ export const useAppImageStore = create<AppImageStore>()(
 			error: null,
 			verification: {},
 			verifying: {},
+			installed: {},
+			hidden: [],
 			verifyPromptDismissedFor: null,
 
 			setFolder: (folder) => {
@@ -122,6 +184,7 @@ export const useAppImageStore = create<AppImageStore>()(
 					if (get().folder === folder) {
 						set({ apps });
 						void loadMeta(apps, folder, get, set);
+						void get().refreshInstalled();
 					}
 				} catch (error) {
 					console.error("Error scanning AppImages:", error);
@@ -136,37 +199,118 @@ export const useAppImageStore = create<AppImageStore>()(
 				}
 			},
 
-			verify: async (app) => {
+			// Guarda el resultado salvo que sea un fallo pasajero (sin red, límite de
+			// GitHub…): esos no dicen nada del archivo y se podrán reintentar.
+			verify: async (app, options) => {
 				set({ verifying: { ...get().verifying, [app.path]: true } });
+				// Un repositorio elegido antes por el usuario se conserva al reverificar.
+				const previous = validVerification(get().verification[app.path], app);
+				const repo =
+					options?.repo ??
+					(previous?.source === "repo"
+						? (previous.repo ?? undefined)
+						: undefined);
 				try {
 					const result = await invoke<AppImageVerification>("verify_appimage", {
 						path: app.path,
+						repo: repo ?? null,
 					});
-					// Un fallo pasajero (sin red, límite de GitHub) no es un
-					// resultado: no se guarda y se podrá reintentar.
-					if (!isTransientFailure(result)) {
-						set({
-							verification: {
-								...get().verification,
-								[app.path]: { ...result, fingerprint: fingerprintOf(app) },
-							},
-						});
-					}
+					remember(get, set, app, result, repo ? "repo" : "file");
 					return result;
 				} catch (error) {
 					console.error(`Error verifying ${app.path}:`, error);
-					return null;
+					return failureResult(error);
 				} finally {
 					const { [app.path]: _done, ...rest } = get().verifying;
 					set({ verifying: rest });
 				}
 			},
 
-			// Uno por uno: hashear archivos grandes en paralelo satura el disco y
-			// todos comparten la misma cuota de la API de GitHub.
-			verifyAll: async (apps) => {
-				for (const app of apps) {
-					await get().verify(app);
+			verifyHash: async (app, expected) => {
+				set({ verifying: { ...get().verifying, [app.path]: true } });
+				try {
+					const result = await invoke<AppImageVerification>(
+						"compare_appimage_hash",
+						{ path: app.path, expected },
+					);
+					remember(get, set, app, result, "hash");
+					return result;
+				} catch (error) {
+					console.error(`Error comparing hash of ${app.path}:`, error);
+					return failureResult(error);
+				} finally {
+					const { [app.path]: _done, ...rest } = get().verifying;
+					set({ verifying: rest });
+				}
+			},
+
+			refreshInstalled: async () => {
+				const apps = get().apps ?? [];
+				try {
+					const paths = await invoke<string[]>("appimage_menu_state", {
+						paths: apps.map((a) => a.path),
+					});
+					set({ installed: Object.fromEntries(paths.map((p) => [p, true])) });
+				} catch (error) {
+					console.error("Error reading the menu state:", error);
+				}
+			},
+
+			installToMenu: async (app, meta) => {
+				try {
+					await invoke("install_appimage_menu", {
+						path: app.path,
+						name: meta?.name || app.name,
+						comment: meta?.comment ?? null,
+						categories: meta?.categories ?? [],
+						iconPath: meta?.icon_path ?? null,
+					});
+					set({ installed: { ...get().installed, [app.path]: true } });
+					return null;
+				} catch (error) {
+					console.error(`Error adding ${app.path} to the menu:`, error);
+					return typeof error === "string" ? error : "unknown";
+				}
+			},
+
+			uninstallFromMenu: async (app) => {
+				try {
+					await invoke("uninstall_appimage_menu", { path: app.path });
+					const { [app.path]: _gone, ...rest } = get().installed;
+					set({ installed: rest });
+					return null;
+				} catch (error) {
+					console.error(`Error removing ${app.path} from the menu:`, error);
+					return typeof error === "string" ? error : "unknown";
+				}
+			},
+
+			hide: (path) => set({ hidden: [...new Set([...get().hidden, path])] }),
+			unhideAll: () => set({ hidden: [] }),
+
+			deleteApp: async (app, name, dataPaths) => {
+				try {
+					const report = await invoke<DeleteReport>("delete_appimage", {
+						path: app.path,
+						name,
+						dataPaths,
+					});
+					if (report.file_deleted) {
+						const { [app.path]: _i, ...installed } = get().installed;
+						const { [app.path]: _v, ...verification } = get().verification;
+						const { [app.path]: _m, ...meta } = get().meta;
+						set({
+							installed,
+							verification,
+							meta,
+							apps: (get().apps ?? []).filter((a) => a.path !== app.path),
+							hidden: get().hidden.filter((p) => p !== app.path),
+						});
+					}
+					return report;
+				} catch (error) {
+					console.error(`Error deleting ${app.path}:`, error);
+					return typeof error === "string" ? error : "unknown";
 				}
 			},
 
@@ -175,10 +319,16 @@ export const useAppImageStore = create<AppImageStore>()(
 		}),
 		{
 			name: "klia-appimage",
-			partialize: ({ folder, verification, verifyPromptDismissedFor }) => ({
+			partialize: ({
 				folder,
 				verification,
 				verifyPromptDismissedFor,
+				hidden,
+			}) => ({
+				folder,
+				verification,
+				verifyPromptDismissedFor,
+				hidden,
 			}),
 		},
 	),

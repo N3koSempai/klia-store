@@ -583,7 +583,8 @@
         "unverifiable": "検証不可",
         "mismatch": "改変あり",
         "unchecked": "未検証",
-        "verifying": "検証中…"
+        "verifying": "検証中…",
+        "verifiedManual": "自分で検証"
       },
       "bannerTitle": "AppImage を検証しますか？",
       "bannerText": "Klia Store は各ファイルを作者が GitHub で公開したものと比較し、改ざんされたファイルを検出します。",
@@ -605,13 +606,94 @@
         "not_found": "このファイルは {{repo}} の公開済みリリースのいずれとも一致しません。名前が変更された、非常に古い、または一覧にないバージョンの可能性があります。",
         "network": "GitHub に接続できませんでした。接続を確認して、もう一度お試しください。",
         "rate_limited": "現在 GitHub がリクエストを制限しています。数分後にもう一度お試しください。",
-        "unknown": "検証を完了できませんでした。"
+        "unknown": "検証を完了できませんでした。",
+        "no_digest": "GitHub のリリースにはこのファイルがありますが、ハッシュが公開されていません（古いアップロードでよくあります）。そのため比較できません。",
+        "no_releases": "{{repo}} には比較できる公開リリースがありません。",
+        "repo_not_found": "リポジトリ {{repo}} は存在しないか非公開のため、比較する対象がありません。",
+        "github_error": "GitHub の応答で問題が発生しました。しばらくしてからもう一度お試しください。",
+        "bad_response": "GitHub の応答を解釈できませんでした。後でもう一度お試しください。",
+        "file_unreadable": "ファイルを読み取れませんでした。移動、削除、または権限が変更された可能性があります。",
+        "not_an_appimage": "このファイルは有効な AppImage ではなくなりました。",
+        "invalid_repo": "そのリポジトリは無効です。"
       },
       "verify": "検証",
       "verifyAgain": "再検証",
       "cancel": "キャンセル",
       "openAnyway": "それでも開く",
-      "openAtRisk": "自己責任で開く"
+      "openAtRisk": "自己責任で開く",
+      "details": {
+        "file": "ファイル",
+        "source": "配布元",
+        "release": "リリース",
+        "copy": "コピー",
+        "copied": "コピーしました"
+      },
+      "batchFailed": "{{count}} 件のアプリを確認できませんでした。",
+      "manual": {
+        "toggle": "手動で検証",
+        "risk": "この確認の信頼性は、選んだ情報源の信頼性に左右されます。改ざんされた AppImage は別のリポジトリを名乗ることがあり、ファイルをダウンロードしたのと同じ場所から取得したリポジトリやハッシュも書き換えられている可能性があります。プロジェクトの公式ページなど、よく知っていて信頼できる情報源を使ってください。",
+        "modeRepo": "GitHub リポジトリ",
+        "modeHash": "SHA-256 ハッシュ",
+        "repoLabel": "リポジトリ",
+        "repoPlaceholder": "所有者/リポジトリ",
+        "repoHelp": "例: cemu-project/Cemu、または GitHub のリンクを貼り付けます。",
+        "repoInvalid": "所有者/リポジトリの形式で入力するか、GitHub のリンクを貼り付けてください。",
+        "hashLabel": "期待する SHA-256",
+        "hashPlaceholder": "作者が公開しているハッシュを貼り付け",
+        "hashHelp": ".sha256 ファイルの行をそのまま貼り付けられます。",
+        "hashInvalid": "SHA-256（16進数 64 文字）の形式ではありません。",
+        "suggested": "ファイルの提案: {{repo}}",
+        "suggestedNote": "このリポジトリはファイル自身が示したものです。提案にすぎず、保証ではありません。",
+        "submit": "検証"
+      },
+      "textVerifiedHash": "指定した SHA-256 と一致しています。",
+      "textMismatchHash": "指定した SHA-256 と一致しません。ファイルが改ざんされたか、別のファイルやバージョンのハッシュである可能性があります。",
+      "manualRepoNote": "あなたが選んだ {{repo}} と比較しました。信頼性はその選択次第です。",
+      "manualHashNote": "あなたが指定したハッシュと比較しました。信頼性は入手元次第です。"
+    },
+    "install": {
+      "install": "インストール",
+      "installing": "インストール中…",
+      "uninstall": "アンインストール",
+      "dialogTitle": "{{name}} をアンインストール",
+      "dialogSubtitle": "削除する内容を選んでください。",
+      "menuTitle": "メニューから削除",
+      "menuText": "システムのアプリケーションメニューから外します。ファイルはフォルダーと Klia Store に残ります。",
+      "listTitle": "リストから削除",
+      "listText": "Klia Store に表示されなくなり、メニューからも外れます。ファイルは削除されません。非表示にしたアプリはフォルダーバーから再表示できます。",
+      "deleteTitle": "アプリとそのデータを削除",
+      "deleteText": "AppImage ファイルと、それが作成したデータを完全に削除します。元に戻せません。",
+      "dataTitle": "見つかったデータ",
+      "dataLoading": "データを検索中…",
+      "dataNone": "このアプリのデータフォルダーは見つかりませんでした。ファイルのみ削除されます。",
+      "dataWarn": "セーブデータや設定が含まれている可能性があります。",
+      "fileLabel": "アプリのファイル",
+      "kind": {
+        "config": "設定",
+        "share": "アプリのデータ",
+        "cache": "キャッシュ",
+        "portable": "ポータブルデータ"
+      },
+      "confirmMenu": "メニューから削除",
+      "confirmList": "リストから削除",
+      "confirmDelete": "完全に削除",
+      "cancel": "キャンセル",
+      "working": "処理中…",
+      "addToMenu": "メニューに追加",
+      "addAnyway": "それでも追加",
+      "addAtRisk": "自己責任で追加",
+      "showHidden": "非表示を表示 ({{count}})",
+      "added": "{{name}} をメニューに追加しました。",
+      "removedMenu": "{{name}} をメニューから削除しました。",
+      "removedList": "{{name}} をリストから削除しました。",
+      "deleted": "{{name}} を削除しました。",
+      "deletedPartial": "{{name}} を削除しましたが、{{count}} 件を削除できませんでした。",
+      "error": {
+        "write_failed": "メニューのフォルダーに書き込めませんでした。",
+        "path_unresolved": "このファイルがシステム上のどこにあるか特定できませんでした。",
+        "not_an_appimage": "このファイルは有効な AppImage ではなくなりました。",
+        "unknown": "問題が発生しました。もう一度お試しください。"
+      }
     }
   }
 }

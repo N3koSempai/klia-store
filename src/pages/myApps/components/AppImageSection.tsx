@@ -1,3 +1,5 @@
+import AddCircleOutline from "@mui/icons-material/AddCircleOutline";
+import DeleteOutline from "@mui/icons-material/DeleteOutline";
 import FolderOpen from "@mui/icons-material/FolderOpen";
 import FolderOutlined from "@mui/icons-material/FolderOutlined";
 import GppBad from "@mui/icons-material/GppBad";
@@ -7,6 +9,7 @@ import Refresh from "@mui/icons-material/Refresh";
 import SearchOff from "@mui/icons-material/SearchOff";
 import VerifiedUser from "@mui/icons-material/VerifiedUser";
 import VerifiedUserOutlined from "@mui/icons-material/VerifiedUserOutlined";
+import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import {
 	Alert,
 	Avatar,
@@ -34,8 +37,20 @@ import {
 	useAppImageStore,
 } from "../../../store/appImageStore";
 import { lines, neutral, status } from "../../../theme/tokens";
-import { validVerification } from "../../../utils/appImageVerification";
+import {
+	type AppImageVerifyReason,
+	isManual,
+	isTransientFailure,
+	type StoredVerification,
+	shouldStopBatch,
+	validVerification,
+} from "../../../utils/appImageVerification";
 import { formatBytes } from "../../../utils/formatBytes";
+import { AppImageTrustPopover, type Trust } from "./AppImageTrustPopover";
+import {
+	AppImageUninstallDialog,
+	type UninstallOutcome,
+} from "./AppImageUninstallDialog";
 import { AppImageVerifyDialog } from "./AppImageVerifyDialog";
 
 // Misma altura que las tarjetas de Flatpak y Deb, para que las tres pestañas
@@ -98,9 +113,17 @@ interface CardProps {
 	// Ausente mientras se leen los datos de dentro del archivo.
 	meta?: AppImageMeta;
 	// "verifying" mientras se comprueba; "unchecked" si aún no se ha verificado.
-	trust: "verified" | "unverifiable" | "mismatch" | "unchecked" | "verifying";
+	trust: Trust;
+	// Resultado vigente para el desplegable del badge; null si aún no hay.
+	verification: StoredVerification | null;
+	onVerify: (app: AppImageEntry) => void;
 	onLaunch: (path: string) => void;
 	launching: boolean;
+	// Ya está en el menú del escritorio.
+	installed: boolean;
+	installing: boolean;
+	onInstall: (path: string) => void;
+	onUninstall: (app: AppImageEntry) => void;
 }
 
 const TRUST_CHIP = {
@@ -111,7 +134,16 @@ const TRUST_CHIP = {
 	verifying: { color: status.info, Icon: GppMaybe },
 } as const;
 
-const TrustChip = ({ trust }: { trust: CardProps["trust"] }) => {
+const TrustChip = ({
+	trust,
+	manual,
+	onClick,
+}: {
+	trust: Trust;
+	// El resultado se basa en una fuente que puso el usuario.
+	manual: boolean;
+	onClick: (event: React.MouseEvent<HTMLElement>) => void;
+}) => {
 	const { t } = useTranslation();
 	const { color, Icon } = TRUST_CHIP[trust];
 	if (trust === "verifying") {
@@ -121,6 +153,7 @@ const TrustChip = ({ trust }: { trust: CardProps["trust"] }) => {
 				icon={<CircularProgress size={12} sx={{ color: status.info }} />}
 				label={t("appImages.verification.status.verifying")}
 				variant="outlined"
+				onClick={onClick}
 				sx={{ color: status.info, borderColor: alpha(status.info, 0.4) }}
 			/>
 		);
@@ -129,8 +162,11 @@ const TrustChip = ({ trust }: { trust: CardProps["trust"] }) => {
 		<Chip
 			size="small"
 			icon={<Icon sx={{ fontSize: 16 }} />}
-			label={t(`appImages.verification.status.${trust}`)}
+			label={t(
+				`appImages.verification.status.${trust === "verified" && manual ? "verifiedManual" : trust}`,
+			)}
 			variant="outlined"
+			onClick={onClick}
 			sx={
 				color
 					? {
@@ -149,10 +185,17 @@ const AppImageCardComponent = ({
 	app,
 	meta,
 	trust,
+	verification,
+	onVerify,
 	onLaunch,
 	launching,
+	installed,
+	installing,
+	onInstall,
+	onUninstall,
 }: CardProps) => {
 	const { t } = useTranslation();
+	const [trustAnchor, setTrustAnchor] = useState<HTMLElement | null>(null);
 	const [iconFailed, setIconFailed] = useState(false);
 	const name = meta?.name || app.name;
 	const version = meta?.version || app.version;
@@ -164,6 +207,7 @@ const AppImageCardComponent = ({
 		<Card
 			elevation={0}
 			sx={{
+				position: "relative",
 				height: CARD_HEIGHT,
 				display: "flex",
 				flexDirection: "column",
@@ -181,6 +225,35 @@ const AppImageCardComponent = ({
 				},
 			}}
 		>
+			{/* Esquina derecha: desinstalar, solo cuando ya está en el menú (mismo
+			    aspecto que el de las tarjetas de Flatpak y Deb). */}
+			{installed && (
+				<Box sx={{ position: "absolute", top: 12, right: 12, zIndex: 10 }}>
+					<Tooltip title={t("appImages.install.uninstall")}>
+						<IconButton
+							onClick={() => onUninstall(app)}
+							size="small"
+							aria-label={t("appImages.install.uninstall")}
+							sx={{
+								// Acción destructiva: tinte rojo en reposo para advertir el riesgo.
+								color: "error.main",
+								backgroundColor: (theme) =>
+									alpha(theme.palette.error.main, 0.12),
+								border: (theme) =>
+									`1px solid ${alpha(theme.palette.error.main, 0.4)}`,
+								"&:hover": {
+									backgroundColor: (theme) =>
+										alpha(theme.palette.error.main, 0.24),
+									borderColor: "error.main",
+								},
+							}}
+						>
+							<DeleteOutline fontSize="small" />
+						</IconButton>
+					</Tooltip>
+				</Box>
+			)}
+
 			<CardContent
 				sx={{
 					flexGrow: 1,
@@ -275,7 +348,21 @@ const AppImageCardComponent = ({
 							}}
 						/>
 					)}
-					<TrustChip trust={trust} />
+					<TrustChip
+						trust={trust}
+						manual={isManual(verification)}
+						onClick={(event) => setTrustAnchor(event.currentTarget)}
+					/>
+					<AppImageTrustPopover
+						anchorEl={trustAnchor}
+						onClose={() => setTrustAnchor(null)}
+						trust={trust}
+						verification={verification}
+						name={name}
+						app={app}
+						suggestedRepo={meta?.suggested_repo}
+						onVerify={() => onVerify(app)}
+					/>
 					{category && (
 						<Chip
 							label={t(`appImages.category.${category}`, {
@@ -331,30 +418,54 @@ const AppImageCardComponent = ({
 							{app.file_name} · {formatBytes(app.size)}
 						</Typography>
 					</Tooltip>
-					<Button
-						onClick={() => onLaunch(app.path)}
-						variant="contained"
-						size="small"
-						fullWidth
-						disabled={launching}
-						startIcon={
-							launching ? (
-								<CircularProgress size={16} color="inherit" />
-							) : (
-								<PlayArrow />
-							)
-						}
-						sx={{
-							backgroundColor: "primary.main",
-							color: neutral[1000],
-							fontWeight: 600,
-							textTransform: "none",
-							boxShadow: (theme) =>
-								`0 4px 12px ${alpha(theme.palette.primary.main, 0.3)}`,
-						}}
-					>
-						{t("appImages.launch")}
-					</Button>
+					<Stack direction="row" spacing={1}>
+						<Button
+							onClick={() => onLaunch(app.path)}
+							variant="contained"
+							size="small"
+							fullWidth
+							disabled={launching}
+							startIcon={
+								launching ? (
+									<CircularProgress size={16} color="inherit" />
+								) : (
+									<PlayArrow />
+								)
+							}
+							sx={{
+								backgroundColor: "primary.main",
+								color: neutral[1000],
+								fontWeight: 600,
+								textTransform: "none",
+								boxShadow: (theme) =>
+									`0 4px 12px ${alpha(theme.palette.primary.main, 0.3)}`,
+							}}
+						>
+							{t("appImages.launch")}
+						</Button>
+						{!installed && (
+							<Button
+								onClick={() => onInstall(app.path)}
+								variant="outlined"
+								color="neutral"
+								size="small"
+								fullWidth
+								disabled={installing}
+								startIcon={
+									installing ? (
+										<CircularProgress size={16} color="inherit" />
+									) : (
+										<AddCircleOutline />
+									)
+								}
+								sx={{ fontWeight: 600, textTransform: "none" }}
+							>
+								{installing
+									? t("appImages.install.installing")
+									: t("appImages.install.install")}
+							</Button>
+						)}
+					</Stack>
 				</Box>
 			</CardContent>
 		</Card>
@@ -414,6 +525,10 @@ export const AppImageSection = () => {
 	const verification = useAppImageStore((s) => s.verification);
 	const verifying = useAppImageStore((s) => s.verifying);
 	const verify = useAppImageStore((s) => s.verify);
+	const installed = useAppImageStore((s) => s.installed);
+	const hidden = useAppImageStore((s) => s.hidden);
+	const installToMenu = useAppImageStore((s) => s.installToMenu);
+	const unhideAll = useAppImageStore((s) => s.unhideAll);
 	const promptDismissedFor = useAppImageStore(
 		(s) => s.verifyPromptDismissedFor,
 	);
@@ -422,6 +537,22 @@ export const AppImageSection = () => {
 	const [batch, setBatch] = useState<{ done: number; total: number } | null>(
 		null,
 	);
+	// Por qué no se pudo completar el último lote (null = sin problemas).
+	const [batchIssue, setBatchIssue] = useState<{
+		reason: AppImageVerifyReason;
+		count: number;
+	} | null>(null);
+	// Qué pasará si el usuario sigue tras la verificación.
+	const [pendingIntent, setPendingIntent] = useState<"launch" | "install">(
+		"launch",
+	);
+	const [installingPath, setInstallingPath] = useState<string | null>(null);
+	// App cuya desinstalación se está eligiendo.
+	const [uninstallApp, setUninstallApp] = useState<AppImageEntry | null>(null);
+	const [notice, setNotice] = useState<{
+		severity: "success" | "error" | "warning";
+		text: string;
+	} | null>(null);
 	// App que espera la decisión del usuario antes de abrirse.
 	const [pendingApp, setPendingApp] = useState<AppImageEntry | null>(null);
 	const [launchingPath, setLaunchingPath] = useState<string | null>(null);
@@ -457,9 +588,50 @@ export const AppImageSection = () => {
 		}
 	}, []);
 
-	// Solo se abre directo lo ya verificado; lo demás pasa antes por el diálogo.
-	const handleLaunchRequest = useCallback(
-		(path: string) => {
+	const nameOf = useCallback(
+		(app: AppImageEntry) =>
+			useAppImageStore.getState().meta[app.path]?.name || app.name,
+		[],
+	);
+
+	const showError = useCallback(
+		(code: string) => {
+			const known = ["write_failed", "path_unresolved", "not_an_appimage"];
+			setNotice({
+				severity: "error",
+				text: t(
+					`appImages.install.error.${known.includes(code) ? code : "unknown"}`,
+				),
+			});
+		},
+		[t],
+	);
+
+	// Añade la app al menú del escritorio.
+	const handleInstall = useCallback(
+		async (app: AppImageEntry) => {
+			setNotice(null);
+			setInstallingPath(app.path);
+			const error = await installToMenu(
+				app,
+				useAppImageStore.getState().meta[app.path],
+			);
+			setInstallingPath(null);
+			if (error) showError(error);
+			else
+				setNotice({
+					severity: "success",
+					text: t("appImages.install.added", { name: nameOf(app) }),
+				});
+		},
+		[installToMenu, nameOf, showError, t],
+	);
+
+	// Solo se actúa directo sobre lo ya verificado; lo demás pasa antes por el
+	// diálogo. Esto vale también para instalar: una app del menú se abre sin
+	// pasar por Klia Store.
+	const requestAction = useCallback(
+		(path: string, intent: "launch" | "install") => {
 			const app = useAppImageStore
 				.getState()
 				.apps?.find((a) => a.path === path);
@@ -469,30 +641,100 @@ export const AppImageSection = () => {
 				app,
 			);
 			if (known?.status === "verified") {
-				void handleLaunch(path);
+				if (intent === "install") void handleInstall(app);
+				else void handleLaunch(path);
 			} else {
+				setPendingIntent(intent);
 				setPendingApp(app);
 			}
 		},
-		[handleLaunch],
+		[handleLaunch, handleInstall],
+	);
+
+	const handleLaunchRequest = useCallback(
+		(path: string) => requestAction(path, "launch"),
+		[requestAction],
+	);
+	const handleInstallRequest = useCallback(
+		(path: string) => requestAction(path, "install"),
+		[requestAction],
 	);
 
 	const handleDialogLaunch = useCallback(
 		(path: string) => {
+			const app = useAppImageStore
+				.getState()
+				.apps?.find((a) => a.path === path);
 			setPendingApp(null);
-			void handleLaunch(path);
+			if (pendingIntent === "install" && app) void handleInstall(app);
+			else void handleLaunch(path);
 		},
-		[handleLaunch],
+		[handleLaunch, handleInstall, pendingIntent],
+	);
+
+	const handleUninstallDone = useCallback(
+		(outcome: UninstallOutcome) => {
+			const app = uninstallApp;
+			setUninstallApp(null);
+			if (!app) return;
+			const name = nameOf(app);
+			if (outcome.kind === "error") {
+				showError(outcome.code);
+			} else if (outcome.kind === "deletedPartial") {
+				setNotice({
+					severity: "warning",
+					text: t("appImages.install.deletedPartial", {
+						name,
+						count: outcome.failed,
+					}),
+				});
+			} else {
+				const key = {
+					menu: "removedMenu",
+					list: "removedList",
+					deleted: "deleted",
+				}[outcome.kind];
+				setNotice({
+					severity: "success",
+					text: t(`appImages.install.${key}`, { name }),
+				});
+			}
+		},
+		[uninstallApp, nameOf, showError, t],
+	);
+
+	const handleVerifyOne = useCallback(
+		(app: AppImageEntry) => {
+			void verify(app);
+		},
+		[verify],
 	);
 
 	const handleVerifyAll = useCallback(
 		async (list: AppImageEntry[]) => {
+			setBatchIssue(null);
 			setBatch({ done: 0, total: list.length });
+			let issue = null as {
+				reason: AppImageVerifyReason;
+				count: number;
+			} | null;
 			for (const [index, app] of list.entries()) {
-				await verify(app);
+				const result = await verify(app);
+				if (isTransientFailure(result) && result.reason) {
+					issue = {
+						reason: issue?.reason ?? result.reason,
+						count: (issue?.count ?? 0) + 1,
+					};
+				}
 				setBatch({ done: index + 1, total: list.length });
+				// Sin cuota de GitHub el resto fallaría igual: se corta y se avisa.
+				if (shouldStopBatch(result)) {
+					issue = { reason: "rate_limited", count: list.length - index };
+					break;
+				}
 			}
 			setBatch(null);
+			setBatchIssue(issue);
 		},
 		[verify],
 	);
@@ -562,19 +804,22 @@ export const AppImageSection = () => {
 		);
 	}
 
-	const trustOf = (app: AppImageEntry): CardProps["trust"] => {
+	const trustOf = (app: AppImageEntry): Trust => {
 		if (app.path in verifying) return "verifying";
 		return (
 			validVerification(verification[app.path], app)?.status ?? "unchecked"
 		);
 	};
-	const unchecked = (apps ?? []).filter(
+	const visibleApps = (apps ?? []).filter((a) => !hidden.includes(a.path));
+	const hiddenCount = (apps ?? []).length - visibleApps.length;
+	const unchecked = visibleApps.filter(
 		(app) => !validVerification(verification[app.path], app),
 	);
 	const showVerifyBanner =
-		(batch !== null || unchecked.length > 0) && promptDismissedFor !== folder;
+		(batch !== null || (unchecked.length > 0 && batchIssue === null)) &&
+		promptDismissedFor !== folder;
 
-	const sorted = [...(apps ?? [])].sort((a, b) =>
+	const sorted = [...visibleApps].sort((a, b) =>
 		(meta[a.path]?.name || a.name).localeCompare(meta[b.path]?.name || b.name),
 	);
 
@@ -639,10 +884,18 @@ export const AppImageSection = () => {
 					)}
 				</Box>
 				<Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
+					{hiddenCount > 0 && (
+						<BarAction
+							title={t("appImages.install.showHidden", { count: hiddenCount })}
+							onClick={unhideAll}
+						>
+							<VisibilityOff fontSize="small" />
+						</BarAction>
+					)}
 					<BarAction
 						title={t("appImages.verification.verifyAll")}
-						onClick={() => void handleVerifyAll(apps ?? [])}
-						disabled={batch !== null || (apps ?? []).length === 0}
+						onClick={() => void handleVerifyAll(visibleApps)}
+						disabled={batch !== null || visibleApps.length === 0}
 					>
 						<VerifiedUserOutlined fontSize="small" />
 					</BarAction>
@@ -748,6 +1001,41 @@ export const AppImageSection = () => {
 				</Box>
 			)}
 
+			{notice && (
+				<Alert
+					severity={notice.severity}
+					onClose={() => setNotice(null)}
+					sx={{ mb: 2 }}
+				>
+					{notice.text}
+				</Alert>
+			)}
+
+			{batchIssue && (
+				<Alert
+					severity="warning"
+					sx={{ mb: 2 }}
+					onClose={() => setBatchIssue(null)}
+					action={
+						<Button
+							color="inherit"
+							size="small"
+							onClick={() => void handleVerifyAll(unchecked)}
+							sx={{ textTransform: "none" }}
+						>
+							{t("appImages.verification.verifyAgain")}
+						</Button>
+					}
+				>
+					<Typography variant="body2" fontWeight={600}>
+						{t("appImages.verification.batchFailed", {
+							count: batchIssue.count,
+						})}
+					</Typography>
+					{t(`appImages.verification.reason.${batchIssue.reason}`)}
+				</Alert>
+			)}
+
 			{error === "folder_missing" && (
 				<Alert
 					severity="warning"
@@ -796,7 +1084,15 @@ export const AppImageSection = () => {
 							app={app}
 							meta={meta[app.path]}
 							trust={trustOf(app)}
+							verification={
+								validVerification(verification[app.path], app) ?? null
+							}
+							onVerify={handleVerifyOne}
 							onLaunch={handleLaunchRequest}
+							installed={app.path in installed}
+							installing={installingPath === app.path}
+							onInstall={handleInstallRequest}
+							onUninstall={setUninstallApp}
 							launching={launchingPath === app.path}
 						/>
 					))}
@@ -829,9 +1125,20 @@ export const AppImageSection = () => {
 				)
 			)}
 
+			<AppImageUninstallDialog
+				app={uninstallApp}
+				name={uninstallApp ? nameOf(uninstallApp) : ""}
+				onClose={() => setUninstallApp(null)}
+				onDone={handleUninstallDone}
+			/>
+
 			<AppImageVerifyDialog
+				intent={pendingIntent}
 				app={pendingApp}
 				name={pendingApp ? meta[pendingApp.path]?.name || pendingApp.name : ""}
+				suggestedRepo={
+					pendingApp ? meta[pendingApp.path]?.suggested_repo : null
+				}
 				onClose={() => setPendingApp(null)}
 				onLaunch={handleDialogLaunch}
 			/>

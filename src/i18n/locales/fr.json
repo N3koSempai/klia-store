@@ -654,7 +654,8 @@
         "unverifiable": "Non vérifiable",
         "mismatch": "Modifiée",
         "unchecked": "Non vérifiée",
-        "verifying": "Vérification…"
+        "verifying": "Vérification…",
+        "verifiedManual": "Vérifiée par vous"
       },
       "bannerTitle": "Vérifier vos AppImage ?",
       "bannerText": "Klia Store compare chaque fichier avec celui que son auteur a publié sur GitHub, afin de détecter les fichiers altérés.",
@@ -676,13 +677,94 @@
         "not_found": "Le fichier ne correspond à aucune version publiée de {{repo}}. Il a peut-être été renommé, est très ancien ou provient d'une version non listée.",
         "network": "Impossible de joindre GitHub. Vérifiez votre connexion et réessayez.",
         "rate_limited": "GitHub limite les requêtes pour le moment. Réessayez dans quelques minutes.",
-        "unknown": "La vérification n'a pas pu aboutir."
+        "unknown": "La vérification n'a pas pu aboutir.",
+        "no_digest": "GitHub possède ce fichier dans la version mais n'a jamais publié de hash pour lui (fréquent pour les anciens envois), il ne peut donc pas être comparé.",
+        "no_releases": "{{repo}} n'a aucune version publiée à comparer.",
+        "repo_not_found": "Le dépôt {{repo}} n'existe plus ou n'est pas public, il n'y a donc rien à comparer.",
+        "github_error": "GitHub a rencontré un problème pour répondre. Réessayez dans un instant.",
+        "bad_response": "La réponse de GitHub n'a pas pu être comprise. Réessayez plus tard.",
+        "file_unreadable": "Le fichier n'a pas pu être lu. Il a peut-être été déplacé, supprimé ou ses permissions ont changé.",
+        "not_an_appimage": "Ce fichier n'est plus une AppImage valide.",
+        "invalid_repo": "Ce dépôt n'est pas valide."
       },
       "verify": "Vérifier",
       "verifyAgain": "Vérifier à nouveau",
       "cancel": "Annuler",
       "openAnyway": "Ouvrir quand même",
-      "openAtRisk": "Ouvrir à mes risques"
+      "openAtRisk": "Ouvrir à mes risques",
+      "details": {
+        "file": "Fichier",
+        "source": "Source",
+        "release": "Version",
+        "copy": "Copier",
+        "copied": "Copié"
+      },
+      "batchFailed": "{{count}} applications n'ont pas pu être vérifiées.",
+      "manual": {
+        "toggle": "Vérifier manuellement",
+        "risk": "Cette vérification vaut ce que vaut la source que vous choisissez. Une AppImage altérée peut indiquer un autre dépôt, et un dépôt ou un hash pris au même endroit que celui où vous avez téléchargé le fichier a pu être modifié aussi. Utilisez une source que vous connaissez et en qui vous avez confiance, comme la page officielle du projet.",
+        "modeRepo": "Dépôt GitHub",
+        "modeHash": "Hash SHA-256",
+        "repoLabel": "Dépôt",
+        "repoPlaceholder": "propriétaire/dépôt",
+        "repoHelp": "Exemple : cemu-project/Cemu, ou collez son lien GitHub.",
+        "repoInvalid": "Saisissez-le sous la forme propriétaire/dépôt ou collez le lien GitHub.",
+        "hashLabel": "SHA-256 attendu",
+        "hashPlaceholder": "Collez le hash publié par l'auteur",
+        "hashHelp": "Vous pouvez coller la ligne entière d'un fichier .sha256.",
+        "hashInvalid": "Cela ne ressemble pas à un SHA-256 (64 caractères hexadécimaux).",
+        "suggested": "Suggéré par le fichier : {{repo}}",
+        "suggestedNote": "Le fichier lui-même a indiqué ce dépôt. C'est une simple suggestion, pas une garantie.",
+        "submit": "Vérifier"
+      },
+      "textVerifiedHash": "Il correspond au SHA-256 que vous avez fourni.",
+      "textMismatchHash": "Il ne correspond PAS au SHA-256 que vous avez fourni. Le fichier a peut-être été altéré, ou le hash appartient à un autre fichier ou une autre version.",
+      "manualRepoNote": "Comparé à {{repo}}, que vous avez choisi. C'est aussi fiable que ce choix.",
+      "manualHashNote": "Comparé à un hash que vous avez fourni. C'est aussi fiable que l'endroit où vous l'avez obtenu."
+    },
+    "install": {
+      "install": "Installer",
+      "installing": "Installation…",
+      "uninstall": "Désinstaller",
+      "dialogTitle": "Désinstaller {{name}}",
+      "dialogSubtitle": "Choisissez ce qu'il faut supprimer.",
+      "menuTitle": "Retirer du menu",
+      "menuText": "La retire du menu des applications de votre système. Le fichier reste dans votre dossier et dans Klia Store.",
+      "listTitle": "Retirer de la liste",
+      "listText": "Elle n'apparaît plus dans Klia Store et est retirée du menu. Le fichier n'est pas supprimé. Vous pouvez réafficher les applications masquées depuis la barre du dossier.",
+      "deleteTitle": "Supprimer l'application et ses données",
+      "deleteText": "Supprime définitivement le fichier AppImage et les données qu'il a créées. Cette action est irréversible.",
+      "dataTitle": "Données trouvées",
+      "dataLoading": "Recherche de ses données…",
+      "dataNone": "Aucun dossier de données trouvé pour cette application. Seul le fichier sera supprimé.",
+      "dataWarn": "Cela peut inclure des sauvegardes de jeu et des réglages.",
+      "fileLabel": "Fichier de l'application",
+      "kind": {
+        "config": "Réglages",
+        "share": "Données de l'application",
+        "cache": "Cache",
+        "portable": "Données portables"
+      },
+      "confirmMenu": "Retirer du menu",
+      "confirmList": "Retirer de la liste",
+      "confirmDelete": "Supprimer définitivement",
+      "cancel": "Annuler",
+      "working": "En cours…",
+      "addToMenu": "Ajouter au menu",
+      "addAnyway": "Ajouter quand même",
+      "addAtRisk": "Ajouter à mes risques",
+      "showHidden": "Afficher les masquées ({{count}})",
+      "added": "{{name}} a été ajoutée à votre menu.",
+      "removedMenu": "{{name}} a été retirée du menu.",
+      "removedList": "{{name}} a été retirée de la liste.",
+      "deleted": "{{name}} a été supprimée.",
+      "deletedPartial": "{{name}} a été supprimée, mais {{count}} élément(s) n'ont pas pu être supprimés.",
+      "error": {
+        "write_failed": "Impossible d'écrire dans le dossier du menu.",
+        "path_unresolved": "Impossible de déterminer où se trouve ce fichier sur votre système.",
+        "not_an_appimage": "Ce fichier n'est plus une AppImage valide.",
+        "unknown": "Une erreur s'est produite. Réessayez."
+      }
     }
   }
 }

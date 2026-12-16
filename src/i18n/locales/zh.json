@@ -632,7 +632,8 @@
         "unverifiable": "无法验证",
         "mismatch": "已被修改",
         "unchecked": "未验证",
-        "verifying": "验证中…"
+        "verifying": "验证中…",
+        "verifiedManual": "已由你验证"
       },
       "bannerTitle": "要验证你的 AppImage 吗？",
       "bannerText": "Klia Store 会将每个文件与作者在 GitHub 上发布的版本进行比对，以发现被篡改的文件。",
@@ -654,13 +655,94 @@
         "not_found": "该文件与 {{repo}} 已发布的任何版本都不匹配。它可能已被重命名、过于陈旧，或属于未列出的版本。",
         "network": "无法连接到 GitHub。请检查网络后重试。",
         "rate_limited": "GitHub 当前正在限制请求。请几分钟后重试。",
-        "unknown": "无法完成检查。"
+        "unknown": "无法完成检查。",
+        "no_digest": "GitHub 的发布版本中有此文件，但从未为它发布哈希值（旧版上传中很常见），因此无法比对。",
+        "no_releases": "{{repo}} 没有可供比对的已发布版本。",
+        "repo_not_found": "仓库 {{repo}} 已不存在或不公开，因此无法比对。",
+        "github_error": "GitHub 响应时出现问题。请稍后重试。",
+        "bad_response": "无法解析 GitHub 的响应。请稍后重试。",
+        "file_unreadable": "无法读取该文件。它可能已被移动、删除或权限已更改。",
+        "not_an_appimage": "此文件已不是有效的 AppImage。",
+        "invalid_repo": "该仓库无效。"
       },
       "verify": "验证",
       "verifyAgain": "重新验证",
       "cancel": "取消",
       "openAnyway": "仍然打开",
-      "openAtRisk": "风险自负，打开"
+      "openAtRisk": "风险自负，打开",
+      "details": {
+        "file": "文件",
+        "source": "来源",
+        "release": "发布版本",
+        "copy": "复制",
+        "copied": "已复制"
+      },
+      "batchFailed": "有 {{count}} 个应用无法检查。",
+      "manual": {
+        "toggle": "手动验证",
+        "risk": "此检查的可信度取决于你选择的来源。被篡改的 AppImage 可能会声称来自另一个仓库；而从你下载文件的同一个地方获取的仓库或哈希值，也可能已被改动。请使用你熟悉并信任的来源，例如项目的官方页面。",
+        "modeRepo": "GitHub 仓库",
+        "modeHash": "SHA-256 哈希",
+        "repoLabel": "仓库",
+        "repoPlaceholder": "所有者/仓库",
+        "repoHelp": "例如：cemu-project/Cemu，或粘贴其 GitHub 链接。",
+        "repoInvalid": "请输入“所有者/仓库”的格式，或粘贴 GitHub 链接。",
+        "hashLabel": "预期的 SHA-256",
+        "hashPlaceholder": "粘贴作者发布的哈希值",
+        "hashHelp": "可以直接粘贴 .sha256 文件中的整行。",
+        "hashInvalid": "这看起来不是 SHA-256（64 个十六进制字符）。",
+        "suggested": "文件建议：{{repo}}",
+        "suggestedNote": "该仓库是文件自己声明的。这只是建议，不是保证。",
+        "submit": "验证"
+      },
+      "textVerifiedHash": "与你提供的 SHA-256 一致。",
+      "textMismatchHash": "与你提供的 SHA-256 不一致。文件可能已被篡改，或该哈希属于其他文件或版本。",
+      "manualRepoNote": "已与你选择的 {{repo}} 比对。可靠程度取决于这一选择。",
+      "manualHashNote": "已与你提供的哈希值比对。可靠程度取决于你获取它的来源。"
+    },
+    "install": {
+      "install": "安装",
+      "installing": "正在安装…",
+      "uninstall": "卸载",
+      "dialogTitle": "卸载 {{name}}",
+      "dialogSubtitle": "请选择要移除的内容。",
+      "menuTitle": "从菜单中移除",
+      "menuText": "将其从系统的应用程序菜单中移除。文件仍保留在你的文件夹和 Klia Store 中。",
+      "listTitle": "从列表中移除",
+      "listText": "不再在 Klia Store 中显示，并从菜单中移除。文件不会被删除。你可以在文件夹栏中重新显示已隐藏的应用。",
+      "deleteTitle": "删除应用及其数据",
+      "deleteText": "永久删除 AppImage 文件及其创建的数据。此操作无法撤销。",
+      "dataTitle": "找到的数据",
+      "dataLoading": "正在查找其数据…",
+      "dataNone": "未找到此应用的数据文件夹。仅会删除文件。",
+      "dataWarn": "这可能包括游戏存档和设置。",
+      "fileLabel": "应用文件",
+      "kind": {
+        "config": "设置",
+        "share": "应用数据",
+        "cache": "缓存",
+        "portable": "便携数据"
+      },
+      "confirmMenu": "从菜单中移除",
+      "confirmList": "从列表中移除",
+      "confirmDelete": "永久删除",
+      "cancel": "取消",
+      "working": "处理中…",
+      "addToMenu": "添加到菜单",
+      "addAnyway": "仍然添加",
+      "addAtRisk": "风险自负，添加",
+      "showHidden": "显示已隐藏 ({{count}})",
+      "added": "{{name}} 已添加到你的菜单。",
+      "removedMenu": "{{name}} 已从菜单中移除。",
+      "removedList": "{{name}} 已从列表中移除。",
+      "deleted": "{{name}} 已删除。",
+      "deletedPartial": "{{name}} 已删除，但有 {{count}} 项无法移除。",
+      "error": {
+        "write_failed": "无法写入菜单文件夹。",
+        "path_unresolved": "无法确定此文件在你系统中的位置。",
+        "not_an_appimage": "此文件已不是有效的 AppImage。",
+        "unknown": "出了点问题，请重试。"
+      }
     }
   }
 }

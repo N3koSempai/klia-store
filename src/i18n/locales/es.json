@@ -632,7 +632,8 @@
         "unverifiable": "No verificable",
         "mismatch": "Modificada",
         "unchecked": "Sin verificar",
-        "verifying": "Verificando…"
+        "verifying": "Verificando…",
+        "verifiedManual": "Verificada por ti"
       },
       "bannerTitle": "¿Verificar tus AppImage?",
       "bannerText": "Klia Store compara cada archivo con el que su autor publicó en GitHub, para detectar archivos alterados.",
@@ -654,13 +655,94 @@
         "not_found": "El archivo no coincide con ningún release publicado de {{repo}}. Puede estar renombrado, ser muy antiguo o de una versión que no aparece.",
         "network": "No se pudo conectar con GitHub. Revisa tu conexión e inténtalo de nuevo.",
         "rate_limited": "GitHub está limitando las consultas ahora mismo. Inténtalo de nuevo en unos minutos.",
-        "unknown": "No se pudo completar la comprobación."
+        "unknown": "No se pudo completar la comprobación.",
+        "no_digest": "GitHub tiene este archivo en el release pero nunca publicó un hash para él (común en subidas antiguas), así que no se puede comparar.",
+        "no_releases": "{{repo}} no tiene releases publicados con los que comparar.",
+        "repo_not_found": "El repositorio {{repo}} ya no existe o no es público, así que no hay con qué comparar.",
+        "github_error": "GitHub tuvo un problema al responder. Inténtalo de nuevo en un momento.",
+        "bad_response": "No se entendió la respuesta de GitHub. Inténtalo más tarde.",
+        "file_unreadable": "No se pudo leer el archivo. Puede que lo hayan movido, borrado o cambiado sus permisos.",
+        "not_an_appimage": "Este archivo ya no es un AppImage válido.",
+        "invalid_repo": "Ese repositorio no es válido."
       },
       "verify": "Verificar",
       "verifyAgain": "Verificar de nuevo",
       "cancel": "Cancelar",
       "openAnyway": "Abrir de todos modos",
-      "openAtRisk": "Abrir bajo mi riesgo"
+      "openAtRisk": "Abrir bajo mi riesgo",
+      "details": {
+        "file": "Archivo",
+        "source": "Origen",
+        "release": "Release",
+        "copy": "Copiar",
+        "copied": "Copiado"
+      },
+      "batchFailed": "No se pudieron comprobar {{count}} apps.",
+      "manual": {
+        "toggle": "Verificar manualmente",
+        "risk": "Esta comprobación vale lo que valga la fuente que elijas. Un AppImage manipulado puede indicar otro repositorio, y un repositorio o hash tomado del mismo sitio de donde descargaste el archivo también pudo haber sido cambiado. Usa una fuente que conozcas y en la que confíes, como la página oficial del proyecto.",
+        "modeRepo": "Repositorio de GitHub",
+        "modeHash": "Hash SHA-256",
+        "repoLabel": "Repositorio",
+        "repoPlaceholder": "dueño/repositorio",
+        "repoHelp": "Ejemplo: cemu-project/Cemu, o pega su enlace de GitHub.",
+        "repoInvalid": "Escríbelo como dueño/repositorio o pega el enlace de GitHub.",
+        "hashLabel": "SHA-256 esperado",
+        "hashPlaceholder": "Pega el hash que publica el autor",
+        "hashHelp": "Puedes pegar la línea completa de un archivo .sha256.",
+        "hashInvalid": "No parece un SHA-256 (64 caracteres hexadecimales).",
+        "suggested": "Sugerido por el archivo: {{repo}}",
+        "suggestedNote": "El propio archivo indicó este repositorio. Es solo una sugerencia, no una garantía.",
+        "submit": "Verificar"
+      },
+      "textVerifiedHash": "Coincide con el SHA-256 que indicaste.",
+      "textMismatchHash": "NO coincide con el SHA-256 que indicaste. El archivo pudo ser alterado, o el hash corresponde a otro archivo o versión.",
+      "manualRepoNote": "Comparado con {{repo}}, que elegiste tú. Es tan fiable como esa elección.",
+      "manualHashNote": "Comparado con un hash que aportaste. Es tan fiable como el lugar de donde lo sacaste."
+    },
+    "install": {
+      "install": "Instalar",
+      "installing": "Instalando…",
+      "uninstall": "Desinstalar",
+      "dialogTitle": "Desinstalar {{name}}",
+      "dialogSubtitle": "Elige qué quieres quitar.",
+      "menuTitle": "Quitar del menú",
+      "menuText": "La saca del menú de aplicaciones de tu sistema. El archivo se queda en tu carpeta y en Klia Store.",
+      "listTitle": "Quitar del listado",
+      "listText": "Deja de mostrarse en Klia Store y se quita del menú. El archivo no se borra. Puedes volver a mostrar las apps ocultas desde la barra de la carpeta.",
+      "deleteTitle": "Borrar la app y sus datos",
+      "deleteText": "Borra para siempre el archivo AppImage y los datos que creó. No se puede deshacer.",
+      "dataTitle": "Datos encontrados",
+      "dataLoading": "Buscando sus datos…",
+      "dataNone": "No se encontraron carpetas de datos de esta app. Solo se borrará el archivo.",
+      "dataWarn": "Esto puede incluir partidas guardadas y configuración.",
+      "fileLabel": "Archivo de la app",
+      "kind": {
+        "config": "Configuración",
+        "share": "Datos de la app",
+        "cache": "Caché",
+        "portable": "Datos portátiles"
+      },
+      "confirmMenu": "Quitar del menú",
+      "confirmList": "Quitar del listado",
+      "confirmDelete": "Borrar definitivamente",
+      "cancel": "Cancelar",
+      "working": "Trabajando…",
+      "addToMenu": "Añadir al menú",
+      "addAnyway": "Añadir de todos modos",
+      "addAtRisk": "Añadir bajo mi riesgo",
+      "showHidden": "Mostrar ocultas ({{count}})",
+      "added": "{{name}} se añadió a tu menú.",
+      "removedMenu": "{{name}} se quitó del menú.",
+      "removedList": "{{name}} se quitó del listado.",
+      "deleted": "{{name}} se borró.",
+      "deletedPartial": "{{name}} se borró, pero no se pudieron quitar {{count}} elemento(s).",
+      "error": {
+        "write_failed": "No se pudo escribir en la carpeta del menú.",
+        "path_unresolved": "No se pudo averiguar dónde está este archivo en tu sistema.",
+        "not_an_appimage": "Este archivo ya no es un AppImage válido.",
+        "unknown": "Algo salió mal. Inténtalo de nuevo."
+      }
     }
   }
 }

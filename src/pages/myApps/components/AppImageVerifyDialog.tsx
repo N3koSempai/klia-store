@@ -13,8 +13,10 @@ import {
 import { status } from "../../../theme/tokens";
 import {
 	type AppImageVerification,
+	isManual,
 	validVerification,
 } from "../../../utils/appImageVerification";
+import { AppImageManualVerify } from "./AppImageManualVerify";
 
 // Tras verificar con éxito se abre sola, como en la actualización de Flatpak:
 // el usuario alcanza a ver el resultado antes.
@@ -25,6 +27,10 @@ type Phase = "prompt" | "verifying" | "result";
 interface Props {
 	app: AppImageEntry | null;
 	name: string;
+	suggestedRepo?: string | null;
+	// Qué se hará si el usuario sigue: abrir la app o añadirla al menú. Una app
+	// del menú se abre sin pasar por Klia Store, así que se verifica antes.
+	intent?: "launch" | "install";
 	onClose: () => void;
 	onLaunch: (path: string) => void;
 }
@@ -36,11 +42,20 @@ const TONES = {
 	unchecked: { color: status.warning, Icon: GppMaybe },
 } as const;
 
-const TRANSIENT = ["network", "rate_limited"];
+const TRANSIENT = [
+	"network",
+	"rate_limited",
+	"github_error",
+	"bad_response",
+	"file_unreadable",
+	"unknown",
+];
 
 export const AppImageVerifyDialog = ({
 	app,
 	name,
+	suggestedRepo,
+	intent = "launch",
 	onClose,
 	onLaunch,
 }: Props) => {
@@ -74,17 +89,16 @@ export const AppImageVerifyDialog = ({
 
 	const handleVerify = async () => {
 		setPhase("verifying");
-		const outcome = await verify(app);
-		const final: AppImageVerification = outcome ?? {
-			status: "unverifiable",
-			reason: null,
-			repo: null,
-			tag: null,
-			sha256: "",
-		};
+		const final = await verify(app);
+		showResult(final);
+	};
+
+	// Resultado de la verificación automática o de la manual.
+	const showResult = (final: AppImageVerification) => {
 		setResult(final);
 		setPhase("result");
 		if (final.status === "verified") {
+			if (timer.current) clearTimeout(timer.current);
 			timer.current = setTimeout(() => onLaunch(app.path), AUTO_OPEN_DELAY_MS);
 		}
 	};
@@ -113,16 +127,38 @@ export const AppImageVerifyDialog = ({
 						? t("appImages.verification.titleUnverifiable")
 						: t("appImages.verification.titleUnchecked");
 
+	// Si la fuente la puso el usuario, el texto lo dice y recuerda de quién
+	// depende el resultado.
+	const byHash = stored?.source === "hash";
 	const text =
 		view === "verifying"
 			? t("appImages.verification.textVerifying")
 			: view === "verified"
-				? t("appImages.verification.textVerified", values)
+				? t(
+						byHash
+							? "appImages.verification.textVerifiedHash"
+							: "appImages.verification.textVerified",
+						values,
+					)
 				: view === "mismatch"
-					? t("appImages.verification.textMismatch", values)
+					? t(
+							byHash
+								? "appImages.verification.textMismatchHash"
+								: "appImages.verification.textMismatch",
+							values,
+						)
 					: view === "unverifiable"
 						? t(`appImages.verification.reason.${reasonKey}`, values)
 						: t("appImages.verification.textUnchecked", values);
+	const manualNote =
+		phase === "result" && isManual(stored)
+			? t(
+					byHash
+						? "appImages.verification.manualHashNote"
+						: "appImages.verification.manualRepoNote",
+					values,
+				)
+			: null;
 
 	const verifyLabel =
 		phase === "result"
@@ -140,8 +176,12 @@ export const AppImageVerifyDialog = ({
 			sx={{ textTransform: "none", fontWeight: 600 }}
 		>
 			{view === "unchecked" || view === "mismatch"
-				? t("appImages.verification.openAtRisk")
-				: t("appImages.verification.openAnyway")}
+				? intent === "install"
+					? t("appImages.install.addAtRisk")
+					: t("appImages.verification.openAtRisk")
+				: intent === "install"
+					? t("appImages.install.addAnyway")
+					: t("appImages.verification.openAnyway")}
 		</Button>
 	);
 
@@ -206,7 +246,9 @@ export const AppImageVerifyDialog = ({
 				onClick={handleOpen}
 				sx={{ textTransform: "none", fontWeight: 600 }}
 			>
-				{t("appImages.launch")}
+				{intent === "install"
+					? t("appImages.install.addToMenu")
+					: t("appImages.launch")}
 			</Button>
 		);
 	}
@@ -257,6 +299,27 @@ export const AppImageVerifyDialog = ({
 				>
 					{text}
 				</Typography>
+				{manualNote && (
+					<Typography
+						variant="caption"
+						color="text.secondary"
+						sx={{ lineHeight: 1.6, maxWidth: 360 }}
+					>
+						{manualNote}
+					</Typography>
+				)}
+				{(view === "unchecked" ||
+					view === "mismatch" ||
+					(view === "unverifiable" &&
+						!TRANSIENT.includes(result?.reason ?? ""))) && (
+					<Box sx={{ width: "100%" }}>
+						<AppImageManualVerify
+							app={app}
+							suggestedRepo={suggestedRepo}
+							onResult={showResult}
+						/>
+					</Box>
+				)}
 			</Box>
 		</AppDialog>
 	);
