@@ -50,6 +50,15 @@
     <binary>klia-store</binary>
   </provides>
   <releases>
+    <release version="2.23.1" date="2026-12-15">
+      <description>
+        <p>Update checks for .deb apps are now remembered while you move around the store.</p>
+        <ul>
+          <li>Updates found for .deb apps now show up in the counter on the home page, together with the Flathub ones</li>
+          <li>Going back to the .deb tab no longer checks for updates all over again</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.23.0" date="2026-12-05">
       <description>
         <p>Meet Cetro Browser, now featured on the home page: a lightweight web browser with search powered by your own local AI.</p>
