@@ -600,15 +600,67 @@
     "disabledMessage": "请在设置中启用后再打开 .deb 文件。"
   },
   "appImages": {
-    "launch": "Open",
-    "emptyTitle": "Where do you keep your AppImages?",
-    "emptyMessage": "Choose the folder where you store them and Klia Store will list them here, ready to open.",
-    "chooseFolder": "Choose folder",
-    "changeFolder": "Change folder",
-    "rescan": "Rescan",
-    "folderLabel": "Folder: {{folder}}",
-    "folderMissing": "That folder no longer exists. Choose another one.",
-    "launchFailed": "Could not open the app.",
-    "noneFound": "No AppImages found in this folder"
+    "launch": "打开",
+    "emptyTitle": "你的 AppImage 存放在哪里？",
+    "emptyMessage": "选择你存放它们的文件夹，Klia Store 会在这里列出它们，随时可以打开。",
+    "chooseFolder": "选择文件夹",
+    "changeFolder": "更改文件夹",
+    "rescan": "重新扫描",
+    "folderMissing": "该文件夹已不存在，请选择其他文件夹。",
+    "launchFailed": "无法打开该应用。",
+    "noneFound": "此文件夹中未找到 AppImage",
+    "folderCaption": "库文件夹",
+    "subfolders": "包含子文件夹。",
+    "noneFoundHint": "请将 .AppImage 文件添加到此文件夹，或选择其他文件夹。",
+    "category": {
+      "AudioVideo": "音频和视频",
+      "Audio": "音频",
+      "Video": "视频",
+      "Development": "开发",
+      "Education": "教育",
+      "Game": "游戏",
+      "Graphics": "图形",
+      "Network": "互联网",
+      "Office": "办公",
+      "Science": "科学",
+      "System": "系统",
+      "Utility": "实用工具"
+    },
+    "verification": {
+      "status": {
+        "verified": "已验证",
+        "unverifiable": "无法验证",
+        "mismatch": "已被修改",
+        "unchecked": "未验证",
+        "verifying": "验证中…"
+      },
+      "bannerTitle": "要验证你的 AppImage 吗？",
+      "bannerText": "Klia Store 会将每个文件与作者在 GitHub 上发布的版本进行比对，以发现被篡改的文件。",
+      "verifyNow": "立即验证",
+      "notNow": "暂不",
+      "verifyAll": "全部验证",
+      "progress": "正在验证 {{done}} / {{total}}…",
+      "titleUnchecked": "此应用尚未验证",
+      "textUnchecked": "{{name}} 尚未与作者发布的版本比对。被篡改的 AppImage 可能会在你的电脑上运行恶意代码。",
+      "titleVerifying": "正在验证 {{name}}…",
+      "textVerifying": "正在将文件与 GitHub 上发布的版本进行比对。",
+      "titleVerified": "已验证",
+      "textVerified": "此文件与 {{repo}} 的 {{tag}} 版本完全一致。",
+      "titleUnverifiable": "无法验证此应用",
+      "titleMismatch": "此文件已被修改",
+      "textMismatch": "它与作者在 {{repo}} 中以 {{tag}} 发布的内容不一致。如果不清楚它为何变化，请不要打开。",
+      "reason": {
+        "no_origin": "此 AppImage 没有说明来源，因此无法比对。",
+        "not_found": "该文件与 {{repo}} 已发布的任何版本都不匹配。它可能已被重命名、过于陈旧，或属于未列出的版本。",
+        "network": "无法连接到 GitHub。请检查网络后重试。",
+        "rate_limited": "GitHub 当前正在限制请求。请几分钟后重试。",
+        "unknown": "无法完成检查。"
+      },
+      "verify": "验证",
+      "verifyAgain": "重新验证",
+      "cancel": "取消",
+      "openAnyway": "仍然打开",
+      "openAtRisk": "风险自负，打开"
+    }
   }
 }

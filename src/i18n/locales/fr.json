@@ -622,15 +622,67 @@
     "disabledMessage": "Activez-la dans les paramètres pour ouvrir des fichiers .deb."
   },
   "appImages": {
-    "launch": "Open",
-    "emptyTitle": "Where do you keep your AppImages?",
-    "emptyMessage": "Choose the folder where you store them and Klia Store will list them here, ready to open.",
-    "chooseFolder": "Choose folder",
-    "changeFolder": "Change folder",
-    "rescan": "Rescan",
-    "folderLabel": "Folder: {{folder}}",
-    "folderMissing": "That folder no longer exists. Choose another one.",
-    "launchFailed": "Could not open the app.",
-    "noneFound": "No AppImages found in this folder"
+    "launch": "Ouvrir",
+    "emptyTitle": "Où rangez-vous vos AppImage ?",
+    "emptyMessage": "Choisissez le dossier où vous les stockez et Klia Store les listera ici, prêtes à être ouvertes.",
+    "chooseFolder": "Choisir un dossier",
+    "changeFolder": "Changer de dossier",
+    "rescan": "Analyser à nouveau",
+    "folderMissing": "Ce dossier n'existe plus. Choisissez-en un autre.",
+    "launchFailed": "Impossible d'ouvrir l'application.",
+    "noneFound": "Aucune AppImage trouvée dans ce dossier",
+    "folderCaption": "Dossier de la bibliothèque",
+    "subfolders": "Les sous-dossiers sont inclus.",
+    "noneFoundHint": "Ajoutez des fichiers .AppImage à ce dossier, ou choisissez-en un autre.",
+    "category": {
+      "AudioVideo": "Audio et vidéo",
+      "Audio": "Audio",
+      "Video": "Vidéo",
+      "Development": "Développement",
+      "Education": "Éducation",
+      "Game": "Jeux",
+      "Graphics": "Graphisme",
+      "Network": "Internet",
+      "Office": "Bureautique",
+      "Science": "Science",
+      "System": "Système",
+      "Utility": "Utilitaires"
+    },
+    "verification": {
+      "status": {
+        "verified": "Vérifiée",
+        "unverifiable": "Non vérifiable",
+        "mismatch": "Modifiée",
+        "unchecked": "Non vérifiée",
+        "verifying": "Vérification…"
+      },
+      "bannerTitle": "Vérifier vos AppImage ?",
+      "bannerText": "Klia Store compare chaque fichier avec celui que son auteur a publié sur GitHub, afin de détecter les fichiers altérés.",
+      "verifyNow": "Vérifier maintenant",
+      "notNow": "Pas maintenant",
+      "verifyAll": "Tout vérifier",
+      "progress": "Vérification de {{done}} sur {{total}}…",
+      "titleUnchecked": "Cette application n'est pas vérifiée",
+      "textUnchecked": "{{name}} n'a pas été comparée à la version publiée par son auteur. Une AppImage altérée pourrait exécuter du code malveillant sur votre ordinateur.",
+      "titleVerifying": "Vérification de {{name}}…",
+      "textVerifying": "Comparaison du fichier avec la version publiée sur GitHub.",
+      "titleVerified": "Vérifiée",
+      "textVerified": "Ce fichier est identique à la version {{tag}} de {{repo}}.",
+      "titleUnverifiable": "Impossible de vérifier cette application",
+      "titleMismatch": "Ce fichier a été modifié",
+      "textMismatch": "Il ne correspond pas à ce que l'auteur a publié sous {{tag}} dans {{repo}}. Ne l'ouvrez pas si vous ne savez pas pourquoi il a changé.",
+      "reason": {
+        "no_origin": "Cette AppImage n'indique pas son origine, il n'y a donc rien à comparer.",
+        "not_found": "Le fichier ne correspond à aucune version publiée de {{repo}}. Il a peut-être été renommé, est très ancien ou provient d'une version non listée.",
+        "network": "Impossible de joindre GitHub. Vérifiez votre connexion et réessayez.",
+        "rate_limited": "GitHub limite les requêtes pour le moment. Réessayez dans quelques minutes.",
+        "unknown": "La vérification n'a pas pu aboutir."
+      },
+      "verify": "Vérifier",
+      "verifyAgain": "Vérifier à nouveau",
+      "cancel": "Annuler",
+      "openAnyway": "Ouvrir quand même",
+      "openAtRisk": "Ouvrir à mes risques"
+    }
   }
 }

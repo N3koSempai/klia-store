@@ -599,15 +599,67 @@
     "disabledMessage": ".deb फ़ाइलें खोलने के लिए इसे सेटिंग्स में चालू करें।"
   },
   "appImages": {
-    "launch": "Open",
-    "emptyTitle": "Where do you keep your AppImages?",
-    "emptyMessage": "Choose the folder where you store them and Klia Store will list them here, ready to open.",
-    "chooseFolder": "Choose folder",
-    "changeFolder": "Change folder",
-    "rescan": "Rescan",
-    "folderLabel": "Folder: {{folder}}",
-    "folderMissing": "That folder no longer exists. Choose another one.",
-    "launchFailed": "Could not open the app.",
-    "noneFound": "No AppImages found in this folder"
+    "launch": "खोलें",
+    "emptyTitle": "आप अपने AppImage कहाँ रखते हैं?",
+    "emptyMessage": "वह फ़ोल्डर चुनें जहाँ आप उन्हें रखते हैं, और Klia Store उन्हें यहाँ सूचीबद्ध करेगा, खोलने के लिए तैयार।",
+    "chooseFolder": "फ़ोल्डर चुनें",
+    "changeFolder": "फ़ोल्डर बदलें",
+    "rescan": "फिर से स्कैन करें",
+    "folderMissing": "यह फ़ोल्डर अब मौजूद नहीं है। कोई दूसरा चुनें।",
+    "launchFailed": "ऐप नहीं खोला जा सका।",
+    "noneFound": "इस फ़ोल्डर में कोई AppImage नहीं मिला",
+    "folderCaption": "लाइब्रेरी फ़ोल्डर",
+    "subfolders": "सबफ़ोल्डर शामिल हैं।",
+    "noneFoundHint": "इस फ़ोल्डर में .AppImage फ़ाइलें जोड़ें, या कोई दूसरा फ़ोल्डर चुनें।",
+    "category": {
+      "AudioVideo": "ऑडियो और वीडियो",
+      "Audio": "ऑडियो",
+      "Video": "वीडियो",
+      "Development": "डेवलपमेंट",
+      "Education": "शिक्षा",
+      "Game": "गेम",
+      "Graphics": "ग्राफ़िक्स",
+      "Network": "इंटरनेट",
+      "Office": "ऑफ़िस",
+      "Science": "विज्ञान",
+      "System": "सिस्टम",
+      "Utility": "उपयोगिताएँ"
+    },
+    "verification": {
+      "status": {
+        "verified": "सत्यापित",
+        "unverifiable": "सत्यापन संभव नहीं",
+        "mismatch": "बदला गया",
+        "unchecked": "असत्यापित",
+        "verifying": "सत्यापित हो रहा है…"
+      },
+      "bannerTitle": "क्या अपने AppImage सत्यापित करें?",
+      "bannerText": "Klia Store हर फ़ाइल की तुलना उस फ़ाइल से करता है जिसे उसके लेखक ने GitHub पर प्रकाशित किया है, ताकि बदली गई फ़ाइलों का पता चल सके।",
+      "verifyNow": "अभी सत्यापित करें",
+      "notNow": "अभी नहीं",
+      "verifyAll": "सभी सत्यापित करें",
+      "progress": "{{total}} में से {{done}} सत्यापित हो रहे हैं…",
+      "titleUnchecked": "यह ऐप सत्यापित नहीं है",
+      "textUnchecked": "{{name}} की तुलना उसके लेखक द्वारा प्रकाशित संस्करण से नहीं की गई है। छेड़छाड़ किया गया AppImage आपके कंप्यूटर पर दुर्भावनापूर्ण कोड चला सकता है।",
+      "titleVerifying": "{{name}} सत्यापित हो रहा है…",
+      "textVerifying": "फ़ाइल की तुलना GitHub पर प्रकाशित रिलीज़ से की जा रही है।",
+      "titleVerified": "सत्यापित",
+      "textVerified": "यह फ़ाइल {{repo}} की रिलीज़ {{tag}} के समान है।",
+      "titleUnverifiable": "इस ऐप को सत्यापित नहीं किया जा सका",
+      "titleMismatch": "यह फ़ाइल बदली गई है",
+      "textMismatch": "यह उससे मेल नहीं खाती जो लेखक ने {{repo}} में {{tag}} के रूप में प्रकाशित किया था। यदि आप नहीं जानते कि यह क्यों बदली, तो इसे न खोलें।",
+      "reason": {
+        "no_origin": "यह AppImage नहीं बताता कि वह कहाँ से आया है, इसलिए तुलना करने के लिए कुछ नहीं है।",
+        "not_found": "फ़ाइल {{repo}} की किसी भी प्रकाशित रिलीज़ से मेल नहीं खाती। हो सकता है उसका नाम बदला गया हो, वह बहुत पुरानी हो, या ऐसे संस्करण की हो जो सूची में नहीं है।",
+        "network": "GitHub से संपर्क नहीं हो सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।",
+        "rate_limited": "GitHub अभी अनुरोधों को सीमित कर रहा है। कुछ मिनट बाद फिर कोशिश करें।",
+        "unknown": "जाँच पूरी नहीं हो सकी।"
+      },
+      "verify": "सत्यापित करें",
+      "verifyAgain": "फिर से सत्यापित करें",
+      "cancel": "रद्द करें",
+      "openAnyway": "फिर भी खोलें",
+      "openAtRisk": "अपने जोखिम पर खोलें"
+    }
   }
 }

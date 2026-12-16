@@ -551,15 +551,67 @@
     "disabledMessage": ".deb ファイルを開くには、設定で有効にしてください。"
   },
   "appImages": {
-    "launch": "Open",
-    "emptyTitle": "Where do you keep your AppImages?",
-    "emptyMessage": "Choose the folder where you store them and Klia Store will list them here, ready to open.",
-    "chooseFolder": "Choose folder",
-    "changeFolder": "Change folder",
-    "rescan": "Rescan",
-    "folderLabel": "Folder: {{folder}}",
-    "folderMissing": "That folder no longer exists. Choose another one.",
-    "launchFailed": "Could not open the app.",
-    "noneFound": "No AppImages found in this folder"
+    "launch": "開く",
+    "emptyTitle": "AppImage はどこに保存していますか？",
+    "emptyMessage": "保存しているフォルダーを選択すると、Klia Store がここに一覧表示し、すぐに開けるようにします。",
+    "chooseFolder": "フォルダーを選択",
+    "changeFolder": "フォルダーを変更",
+    "rescan": "再スキャン",
+    "folderMissing": "このフォルダーは存在しません。別のフォルダーを選択してください。",
+    "launchFailed": "アプリを開けませんでした。",
+    "noneFound": "このフォルダーに AppImage が見つかりません",
+    "folderCaption": "ライブラリのフォルダー",
+    "subfolders": "サブフォルダーも含まれます。",
+    "noneFoundHint": "このフォルダーに .AppImage ファイルを追加するか、別のフォルダーを選択してください。",
+    "category": {
+      "AudioVideo": "オーディオとビデオ",
+      "Audio": "オーディオ",
+      "Video": "ビデオ",
+      "Development": "開発",
+      "Education": "教育",
+      "Game": "ゲーム",
+      "Graphics": "グラフィックス",
+      "Network": "インターネット",
+      "Office": "オフィス",
+      "Science": "科学",
+      "System": "システム",
+      "Utility": "ユーティリティ"
+    },
+    "verification": {
+      "status": {
+        "verified": "検証済み",
+        "unverifiable": "検証不可",
+        "mismatch": "改変あり",
+        "unchecked": "未検証",
+        "verifying": "検証中…"
+      },
+      "bannerTitle": "AppImage を検証しますか？",
+      "bannerText": "Klia Store は各ファイルを作者が GitHub で公開したものと比較し、改ざんされたファイルを検出します。",
+      "verifyNow": "今すぐ検証",
+      "notNow": "後で",
+      "verifyAll": "すべて検証",
+      "progress": "{{total}} 件中 {{done}} 件を検証中…",
+      "titleUnchecked": "このアプリは未検証です",
+      "textUnchecked": "{{name}} は作者が公開したリリースと照合されていません。改ざんされた AppImage は、お使いのコンピューターで悪意のあるコードを実行する可能性があります。",
+      "titleVerifying": "{{name}} を検証中…",
+      "textVerifying": "ファイルを GitHub で公開されているリリースと比較しています。",
+      "titleVerified": "検証済み",
+      "textVerified": "このファイルは {{repo}} のリリース {{tag}} と同一です。",
+      "titleUnverifiable": "このアプリを検証できませんでした",
+      "titleMismatch": "このファイルは改変されています",
+      "textMismatch": "作者が {{repo}} で {{tag}} として公開したものと一致しません。変更された理由がわからない場合は開かないでください。",
+      "reason": {
+        "no_origin": "この AppImage は入手元を示していないため、比較する対象がありません。",
+        "not_found": "このファイルは {{repo}} の公開済みリリースのいずれとも一致しません。名前が変更された、非常に古い、または一覧にないバージョンの可能性があります。",
+        "network": "GitHub に接続できませんでした。接続を確認して、もう一度お試しください。",
+        "rate_limited": "現在 GitHub がリクエストを制限しています。数分後にもう一度お試しください。",
+        "unknown": "検証を完了できませんでした。"
+      },
+      "verify": "検証",
+      "verifyAgain": "再検証",
+      "cancel": "キャンセル",
+      "openAnyway": "それでも開く",
+      "openAtRisk": "自己責任で開く"
+    }
   }
 }

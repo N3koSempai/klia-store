@@ -1,6 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import {
+	type AppImageVerification,
+	fingerprintOf,
+	isTransientFailure,
+	type StoredVerification,
+} from "../utils/appImageVerification";
 
 export interface AppImageEntry {
 	path: string;
@@ -8,6 +14,8 @@ export interface AppImageEntry {
 	name: string;
 	version: string;
 	size: number;
+	// Segundos desde la época; junto con `size` identifica el archivo verificado.
+	modified: number;
 	executable: boolean;
 }
 
@@ -19,6 +27,8 @@ export interface AppImageMeta {
 	comment?: string | null;
 	categories: string[];
 	icon_path?: string | null;
+	// "dueño/repo" de GitHub, de la información de actualización del archivo.
+	github_repo?: string | null;
 }
 
 const META_CONCURRENCY = 3;
@@ -33,8 +43,18 @@ interface AppImageStore {
 	meta: Record<string, AppImageMeta>;
 	// "folder_missing" cuando la carpeta ya no existe.
 	error: string | null;
+	// Resultados de verificación por ruta (persistidos, con la huella del
+	// archivo para saber si siguen vigentes).
+	verification: Record<string, StoredVerification>;
+	// Rutas que se están verificando ahora mismo.
+	verifying: Record<string, true>;
+	// Carpeta para la que el usuario ya dijo "ahora no" a verificar todo.
+	verifyPromptDismissedFor: string | null;
 	setFolder: (folder: string | null) => void;
 	scan: () => Promise<void>;
+	verify: (app: AppImageEntry) => Promise<AppImageVerification | null>;
+	verifyAll: (apps: AppImageEntry[]) => Promise<void>;
+	dismissVerifyPrompt: () => void;
 }
 
 type StoreGet = () => AppImageStore;
@@ -75,9 +95,18 @@ export const useAppImageStore = create<AppImageStore>()(
 			isScanning: false,
 			meta: {},
 			error: null,
+			verification: {},
+			verifying: {},
+			verifyPromptDismissedFor: null,
 
 			setFolder: (folder) => {
-				set({ folder, apps: null, meta: {}, error: null });
+				set({
+					folder,
+					apps: null,
+					meta: {},
+					error: null,
+					verifyPromptDismissedFor: null,
+				});
 				if (folder) void get().scan();
 			},
 
@@ -106,10 +135,51 @@ export const useAppImageStore = create<AppImageStore>()(
 					set({ isScanning: false });
 				}
 			},
+
+			verify: async (app) => {
+				set({ verifying: { ...get().verifying, [app.path]: true } });
+				try {
+					const result = await invoke<AppImageVerification>("verify_appimage", {
+						path: app.path,
+					});
+					// Un fallo pasajero (sin red, límite de GitHub) no es un
+					// resultado: no se guarda y se podrá reintentar.
+					if (!isTransientFailure(result)) {
+						set({
+							verification: {
+								...get().verification,
+								[app.path]: { ...result, fingerprint: fingerprintOf(app) },
+							},
+						});
+					}
+					return result;
+				} catch (error) {
+					console.error(`Error verifying ${app.path}:`, error);
+					return null;
+				} finally {
+					const { [app.path]: _done, ...rest } = get().verifying;
+					set({ verifying: rest });
+				}
+			},
+
+			// Uno por uno: hashear archivos grandes en paralelo satura el disco y
+			// todos comparten la misma cuota de la API de GitHub.
+			verifyAll: async (apps) => {
+				for (const app of apps) {
+					await get().verify(app);
+				}
+			},
+
+			dismissVerifyPrompt: () =>
+				set({ verifyPromptDismissedFor: get().folder }),
 		}),
 		{
 			name: "klia-appimage",
-			partialize: ({ folder }) => ({ folder }),
+			partialize: ({ folder, verification, verifyPromptDismissedFor }) => ({
+				folder,
+				verification,
+				verifyPromptDismissedFor,
+			}),
 		},
 	),
 );

@@ -597,15 +597,67 @@
     "disabledMessage": "Ative-o nas Configurações para abrir arquivos .deb."
   },
   "appImages": {
-    "launch": "Open",
-    "emptyTitle": "Where do you keep your AppImages?",
-    "emptyMessage": "Choose the folder where you store them and Klia Store will list them here, ready to open.",
-    "chooseFolder": "Choose folder",
-    "changeFolder": "Change folder",
-    "rescan": "Rescan",
-    "folderLabel": "Folder: {{folder}}",
-    "folderMissing": "That folder no longer exists. Choose another one.",
-    "launchFailed": "Could not open the app.",
-    "noneFound": "No AppImages found in this folder"
+    "launch": "Abrir",
+    "emptyTitle": "Onde você guarda seus AppImages?",
+    "emptyMessage": "Escolha a pasta onde você os armazena e a Klia Store os listará aqui, prontos para abrir.",
+    "chooseFolder": "Escolher pasta",
+    "changeFolder": "Alterar pasta",
+    "rescan": "Verificar novamente",
+    "folderMissing": "Essa pasta não existe mais. Escolha outra.",
+    "launchFailed": "Não foi possível abrir o aplicativo.",
+    "noneFound": "Nenhum AppImage encontrado nesta pasta",
+    "folderCaption": "Pasta da biblioteca",
+    "subfolders": "As subpastas estão incluídas.",
+    "noneFoundHint": "Adicione arquivos .AppImage a esta pasta ou escolha outra.",
+    "category": {
+      "AudioVideo": "Áudio e vídeo",
+      "Audio": "Áudio",
+      "Video": "Vídeo",
+      "Development": "Desenvolvimento",
+      "Education": "Educação",
+      "Game": "Jogos",
+      "Graphics": "Gráficos",
+      "Network": "Internet",
+      "Office": "Escritório",
+      "Science": "Ciência",
+      "System": "Sistema",
+      "Utility": "Utilitários"
+    },
+    "verification": {
+      "status": {
+        "verified": "Verificado",
+        "unverifiable": "Não verificável",
+        "mismatch": "Modificado",
+        "unchecked": "Não verificado",
+        "verifying": "Verificando…"
+      },
+      "bannerTitle": "Verificar seus AppImages?",
+      "bannerText": "A Klia Store compara cada arquivo com o que o autor publicou no GitHub, para detectar arquivos alterados.",
+      "verifyNow": "Verificar agora",
+      "notNow": "Agora não",
+      "verifyAll": "Verificar todos",
+      "progress": "Verificando {{done}} de {{total}}…",
+      "titleUnchecked": "Este aplicativo não está verificado",
+      "textUnchecked": "{{name}} não foi comparado com a versão publicada pelo autor. Um AppImage adulterado pode executar código malicioso no seu computador.",
+      "titleVerifying": "Verificando {{name}}…",
+      "textVerifying": "Comparando o arquivo com a versão publicada no GitHub.",
+      "titleVerified": "Verificado",
+      "textVerified": "Este arquivo é idêntico à versão {{tag}} de {{repo}}.",
+      "titleUnverifiable": "Não foi possível verificar este aplicativo",
+      "titleMismatch": "Este arquivo foi modificado",
+      "textMismatch": "Ele não corresponde ao que o autor publicou como {{tag}} em {{repo}}. Não o abra se não souber por que mudou.",
+      "reason": {
+        "no_origin": "Este AppImage não informa de onde vem, então não há com o que compará-lo.",
+        "not_found": "O arquivo não corresponde a nenhuma versão publicada de {{repo}}. Pode ter sido renomeado, ser muito antigo ou de uma versão que não está listada.",
+        "network": "Não foi possível acessar o GitHub. Verifique sua conexão e tente novamente.",
+        "rate_limited": "O GitHub está limitando as consultas agora. Tente novamente em alguns minutos.",
+        "unknown": "Não foi possível concluir a verificação."
+      },
+      "verify": "Verificar",
+      "verifyAgain": "Verificar novamente",
+      "cancel": "Cancelar",
+      "openAnyway": "Abrir mesmo assim",
+      "openAtRisk": "Abrir por minha conta e risco"
+    }
   }
 }

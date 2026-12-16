@@ -599,15 +599,67 @@
     "disabledMessage": "Включите её в настройках, чтобы открывать файлы .deb."
   },
   "appImages": {
-    "launch": "Open",
-    "emptyTitle": "Where do you keep your AppImages?",
-    "emptyMessage": "Choose the folder where you store them and Klia Store will list them here, ready to open.",
-    "chooseFolder": "Choose folder",
-    "changeFolder": "Change folder",
-    "rescan": "Rescan",
-    "folderLabel": "Folder: {{folder}}",
-    "folderMissing": "That folder no longer exists. Choose another one.",
-    "launchFailed": "Could not open the app.",
-    "noneFound": "No AppImages found in this folder"
+    "launch": "Открыть",
+    "emptyTitle": "Где вы храните свои AppImage?",
+    "emptyMessage": "Выберите папку, в которой вы их храните, и Klia Store покажет их здесь, готовыми к запуску.",
+    "chooseFolder": "Выбрать папку",
+    "changeFolder": "Сменить папку",
+    "rescan": "Сканировать снова",
+    "folderMissing": "Этой папки больше нет. Выберите другую.",
+    "launchFailed": "Не удалось открыть приложение.",
+    "noneFound": "В этой папке не найдено AppImage",
+    "folderCaption": "Папка библиотеки",
+    "subfolders": "Вложенные папки включены.",
+    "noneFoundHint": "Добавьте файлы .AppImage в эту папку или выберите другую.",
+    "category": {
+      "AudioVideo": "Аудио и видео",
+      "Audio": "Аудио",
+      "Video": "Видео",
+      "Development": "Разработка",
+      "Education": "Образование",
+      "Game": "Игры",
+      "Graphics": "Графика",
+      "Network": "Интернет",
+      "Office": "Офис",
+      "Science": "Наука",
+      "System": "Система",
+      "Utility": "Утилиты"
+    },
+    "verification": {
+      "status": {
+        "verified": "Проверено",
+        "unverifiable": "Нельзя проверить",
+        "mismatch": "Изменено",
+        "unchecked": "Не проверено",
+        "verifying": "Проверка…"
+      },
+      "bannerTitle": "Проверить ваши AppImage?",
+      "bannerText": "Klia Store сравнивает каждый файл с тем, что автор опубликовал на GitHub, чтобы обнаружить изменённые файлы.",
+      "verifyNow": "Проверить сейчас",
+      "notNow": "Не сейчас",
+      "verifyAll": "Проверить все",
+      "progress": "Проверка {{done}} из {{total}}…",
+      "titleUnchecked": "Это приложение не проверено",
+      "textUnchecked": "{{name}} не сравнивалось с версией, опубликованной автором. Подменённый AppImage может выполнить вредоносный код на вашем компьютере.",
+      "titleVerifying": "Проверка {{name}}…",
+      "textVerifying": "Сравнение файла с релизом, опубликованным на GitHub.",
+      "titleVerified": "Проверено",
+      "textVerified": "Этот файл идентичен релизу {{tag}} из {{repo}}.",
+      "titleUnverifiable": "Не удалось проверить это приложение",
+      "titleMismatch": "Этот файл был изменён",
+      "textMismatch": "Он не совпадает с тем, что автор опубликовал как {{tag}} в {{repo}}. Не открывайте его, если не знаете, почему он изменился.",
+      "reason": {
+        "no_origin": "Этот AppImage не указывает, откуда он, поэтому сравнивать не с чем.",
+        "not_found": "Файл не совпадает ни с одним опубликованным релизом {{repo}}. Возможно, он переименован, очень старый или из версии, которой нет в списке.",
+        "network": "Не удалось подключиться к GitHub. Проверьте соединение и повторите попытку.",
+        "rate_limited": "GitHub сейчас ограничивает запросы. Повторите попытку через несколько минут.",
+        "unknown": "Не удалось завершить проверку."
+      },
+      "verify": "Проверить",
+      "verifyAgain": "Проверить снова",
+      "cancel": "Отмена",
+      "openAnyway": "Всё равно открыть",
+      "openAtRisk": "Открыть на свой риск"
+    }
   }
 }

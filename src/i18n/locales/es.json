@@ -606,9 +606,61 @@
     "chooseFolder": "Elegir carpeta",
     "changeFolder": "Cambiar carpeta",
     "rescan": "Volver a buscar",
-    "folderLabel": "Carpeta: {{folder}}",
     "folderMissing": "Esa carpeta ya no existe. Elige otra.",
     "launchFailed": "No se pudo abrir la app.",
-    "noneFound": "No se encontraron AppImage en esta carpeta"
+    "noneFound": "No se encontraron AppImage en esta carpeta",
+    "folderCaption": "Carpeta de la biblioteca",
+    "subfolders": "Se incluyen las subcarpetas.",
+    "noneFoundHint": "Agrega archivos .AppImage a esta carpeta o elige otra.",
+    "category": {
+      "AudioVideo": "Audio y vídeo",
+      "Audio": "Audio",
+      "Video": "Vídeo",
+      "Development": "Desarrollo",
+      "Education": "Educación",
+      "Game": "Juegos",
+      "Graphics": "Gráficos",
+      "Network": "Internet",
+      "Office": "Oficina",
+      "Science": "Ciencia",
+      "System": "Sistema",
+      "Utility": "Utilidades"
+    },
+    "verification": {
+      "status": {
+        "verified": "Verificada",
+        "unverifiable": "No verificable",
+        "mismatch": "Modificada",
+        "unchecked": "Sin verificar",
+        "verifying": "Verificando…"
+      },
+      "bannerTitle": "¿Verificar tus AppImage?",
+      "bannerText": "Klia Store compara cada archivo con el que su autor publicó en GitHub, para detectar archivos alterados.",
+      "verifyNow": "Verificar ahora",
+      "notNow": "Ahora no",
+      "verifyAll": "Verificar todas",
+      "progress": "Verificando {{done}} de {{total}}…",
+      "titleUnchecked": "Esta app no está verificada",
+      "textUnchecked": "{{name}} no se ha comprobado contra la versión publicada por su autor. Un AppImage alterado podría ejecutar código malicioso en tu equipo.",
+      "titleVerifying": "Verificando {{name}}…",
+      "textVerifying": "Comparando el archivo con el release publicado en GitHub.",
+      "titleVerified": "Verificada",
+      "textVerified": "Este archivo es idéntico al release {{tag}} de {{repo}}.",
+      "titleUnverifiable": "No se pudo verificar esta app",
+      "titleMismatch": "Este archivo fue modificado",
+      "textMismatch": "No coincide con lo que el autor publicó como {{tag}} en {{repo}}. No lo abras si no sabes por qué cambió.",
+      "reason": {
+        "no_origin": "Este AppImage no indica de dónde viene, así que no hay con qué compararlo.",
+        "not_found": "El archivo no coincide con ningún release publicado de {{repo}}. Puede estar renombrado, ser muy antiguo o de una versión que no aparece.",
+        "network": "No se pudo conectar con GitHub. Revisa tu conexión e inténtalo de nuevo.",
+        "rate_limited": "GitHub está limitando las consultas ahora mismo. Inténtalo de nuevo en unos minutos.",
+        "unknown": "No se pudo completar la comprobación."
+      },
+      "verify": "Verificar",
+      "verifyAgain": "Verificar de nuevo",
+      "cancel": "Cancelar",
+      "openAnyway": "Abrir de todos modos",
+      "openAtRisk": "Abrir bajo mi riesgo"
+    }
   }
 }
