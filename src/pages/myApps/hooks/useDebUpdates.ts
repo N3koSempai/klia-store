@@ -1,23 +1,21 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
+import { useDebAppsStore } from "../../../store/debAppsStore";
 import type { InstalledAppInfo } from "../../../store/installedAppsStore";
 import type {
 	DebUpdateStatus,
 	DebUpdatesReport,
 } from "../../../utils/debUpdates";
 
-interface CheckResult {
-	apps: InstalledAppInfo[];
-	report: DebUpdatesReport | null;
-}
-
 // Estado de actualización de las apps .deb. Se vuelve a comprobar cada vez que
 // cambia la lista instalada. Solo lectura: no pide contraseña ni usa la red.
 export const useDebUpdates = (debApps: InstalledAppInfo[] | null) => {
-	const [result, setResult] = useState<CheckResult | null>(null);
+	const result = useDebAppsStore((s) => s.checkResult);
 
 	useEffect(() => {
 		if (debApps === null) return;
+		// Ya comprobada esta misma lista (p. ej. al volver a la página): no repetir.
+		if (useDebAppsStore.getState().checkResult?.apps === debApps) return;
 		let cancelled = false;
 		invoke<DebUpdatesReport>("get_deb_updates", {
 			packages: debApps.map((a) => a.appId),
@@ -27,7 +25,8 @@ export const useDebUpdates = (debApps: InstalledAppInfo[] | null) => {
 				return null;
 			})
 			.then((report) => {
-				if (!cancelled) setResult({ apps: debApps, report });
+				if (!cancelled)
+					useDebAppsStore.getState().setCheckResult({ apps: debApps, report });
 			});
 		return () => {
 			cancelled = true;
