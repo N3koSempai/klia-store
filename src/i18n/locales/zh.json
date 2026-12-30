@@ -776,5 +776,93 @@
         "unknown": "出了点问题，请重试。"
       }
     }
+  },
+  "wine": {
+    "name": "名称",
+    "prefix": "Wine 环境",
+    "cancel": "取消",
+    "retry": "重新检查",
+    "launch": "启动",
+    "added": "{{name}} 已可以使用。",
+    "noWine": "系统未安装 Wine。请通过软件包管理器安装后再运行 Windows 应用。",
+    "drop": {
+      "title": "将 Windows 应用拖到这里",
+      "text": "安装程序或便携版的 .exe、.msi、.lnk 文件。",
+      "choose": "选择文件"
+    },
+    "setup": {
+      "title": "设置 Windows 应用",
+      "isInstaller": "这是安装程序：立即运行",
+      "isPortable": "这就是应用本身（便携版）",
+      "trust": "Wine 不会隔离应用，它们可以访问你的文件。只运行来自可信来源的文件。",
+      "newPrefix": "仅供此应用使用的新环境（推荐）",
+      "existingPrefix": "使用现有环境",
+      "advanced": "高级选项",
+      "arch": "Windows 类型",
+      "win64": "64 位（推荐）",
+      "win32": "32 位（用于很旧的应用）",
+      "archHint": "64 位环境也能运行 32 位应用。之后无法更改。",
+      "next": "下一步",
+      "back": "上一步",
+      "install": "运行安装程序",
+      "add": "添加应用",
+      "discard": "放弃",
+      "done": "我已安装完成",
+      "creating": "正在创建 Wine 环境…",
+      "addingExtra": "正在安装 {{name}}…",
+      "patience": "可能需要几分钟。Wine 可能会打开自己的窗口。",
+      "installing": "按照安装程序窗口操作。完成后点击“我已安装完成”。",
+      "pick": "哪一个用来打开应用？",
+      "nothing": "未找到新程序。请重新查找或手动选择文件。",
+      "chooseManually": "选择文件…",
+      "rescan": "重新查找"
+    },
+    "extras": {
+      "components": "部分应用需要的组件",
+      "dxvkHint": "提升使用 Direct3D 的游戏和应用的性能。",
+      "noVulkan": "需要 Vulkan 驱动，但未找到。",
+      "noCabextract": "要添加这些组件，请在系统中安装 cabextract。",
+      "vcrun2022": {
+        "title": "Visual C++ 2015–2022",
+        "hint": "解决许多应用的“缺少 DLL”错误。"
+      },
+      "corefonts": {
+        "title": "Microsoft 字体",
+        "hint": "用于文字缺失或显示异常的情况。"
+      },
+      "dotnet48": {
+        "title": ".NET Framework 4.8",
+        "hint": "用于 .NET 应用，耗时较长。"
+      }
+    },
+    "settings": {
+      "button": "设置",
+      "title": "{{name}} 的设置",
+      "args": "启动参数",
+      "env": "环境变量",
+      "envHint": "每行一个：名称=值",
+      "envInvalid": "此行无效：{{line}}",
+      "shared": "其他应用也使用此环境：DXVK 和组件同样会影响它们。",
+      "installComponents": "安装所选组件",
+      "save": "保存"
+    },
+    "remove": {
+      "confirm": "卸载",
+      "title": "要卸载 {{name}} 吗？",
+      "text": "将从列表中移除。勾选后会同时删除应用及其数据。",
+      "sharedText": "将从列表中移除。其环境为共享或原本就存在，因此保留。",
+      "deletePrefix": "删除其环境（应用和数据）"
+    },
+    "error": {
+      "unsupported_file": "仅支持 .exe、.msi 和 .lnk 文件。",
+      "file_missing": "文件已不存在。",
+      "path_unresolved": "无法确定文件位置。",
+      "prefix_missing": "Wine 环境已不存在。",
+      "invalid_env": "请检查环境变量。",
+      "download_failed": "下载失败。请检查网络连接。",
+      "checksum_mismatch": "下载的文件与预期不符，未使用。",
+      "write_failed": "无法写入磁盘。",
+      "unknown": "出错了："
+    }
   }
 }

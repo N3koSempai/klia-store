@@ -21,15 +21,18 @@ fn is_flatpak() -> bool {
 }
 
 /// Runs a program on the host (through `flatpak-spawn` inside the sandbox).
-fn run_host(program: &str, args: &[&str]) -> Result<String, String> {
-    let mut command = if is_flatpak() {
+pub(crate) fn host_command(program: &str) -> Command {
+    if is_flatpak() {
         let mut c = Command::new("flatpak-spawn");
         c.args(["--host", program]);
         c
     } else {
         Command::new(program)
-    };
-    let output = command
+    }
+}
+
+fn run_host(program: &str, args: &[&str]) -> Result<String, String> {
+    let output = host_command(program)
         .args(args)
         .output()
         .map_err(|e| format!("Failed to run {program}: {e}"))?;
@@ -40,13 +43,13 @@ fn run_host(program: &str, args: &[&str]) -> Result<String, String> {
 }
 
 /// Runs a fixed shell script on the host; `args` become `$1`, `$2`…
-fn host_sh(script: &str, args: &[&str]) -> Result<String, String> {
+pub(crate) fn host_sh(script: &str, args: &[&str]) -> Result<String, String> {
     let mut full = vec!["-c", script, "sh"];
     full.extend_from_slice(args);
     run_host("sh", &full)
 }
 
-fn host_home() -> Result<String, String> {
+pub(crate) fn host_home() -> Result<String, String> {
     if is_flatpak() {
         let out = host_sh("printf %s \"$HOME\"", &[])?;
         (!out.is_empty()).then_some(out).ok_or_else(|| "no_home".to_string())
@@ -93,16 +96,16 @@ fn resolve_portal_path(path: &str, documents: &str) -> Option<String> {
 
 /// Resolves paths to what the host sees, asking the document portal at most
 /// once per batch.
-struct HostPaths {
+pub(crate) struct HostPaths {
     documents: Option<String>,
 }
 
 impl HostPaths {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self { documents: None }
     }
 
-    fn resolve(&mut self, path: &str) -> Result<String, String> {
+    pub(crate) fn resolve(&mut self, path: &str) -> Result<String, String> {
         if !is_flatpak() || split_portal_path(path).is_none() {
             return Ok(path.to_string());
         }
@@ -127,7 +130,7 @@ fn entry_id(host_path: &str) -> String {
     format!("{hash:016x}")
 }
 
-fn valid_host_path(p: &str) -> bool {
+pub(crate) fn valid_host_path(p: &str) -> bool {
     p.starts_with('/') && !p.chars().any(|c| c.is_control())
 }
 

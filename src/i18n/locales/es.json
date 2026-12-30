@@ -776,5 +776,93 @@
         "unknown": "Algo salió mal. Inténtalo de nuevo."
       }
     }
+  },
+  "wine": {
+    "name": "Nombre",
+    "prefix": "Entorno de Wine",
+    "cancel": "Cancelar",
+    "retry": "Volver a comprobar",
+    "launch": "Abrir",
+    "added": "{{name}} ya está lista para usar.",
+    "noWine": "Wine no está instalado en tu sistema. Instálalo con tu gestor de paquetes para abrir apps de Windows.",
+    "drop": {
+      "title": "Suelta aquí una app de Windows",
+      "text": "Un instalador o una app portable: .exe, .msi o .lnk.",
+      "choose": "Elegir archivo"
+    },
+    "setup": {
+      "title": "Configurar app de Windows",
+      "isInstaller": "Es un instalador: ejecutarlo ahora",
+      "isPortable": "Es la propia app (portable)",
+      "trust": "Wine no aísla las apps: pueden acceder a tus archivos. Ejecuta solo lo que venga de una fuente en la que confíes.",
+      "newPrefix": "Un entorno nuevo solo para esta app (recomendado)",
+      "existingPrefix": "Usar un entorno existente",
+      "advanced": "Opciones avanzadas",
+      "arch": "Tipo de Windows",
+      "win64": "64 bits (recomendado)",
+      "win32": "32 bits, para apps muy antiguas",
+      "archHint": "Un entorno de 64 bits también ejecuta apps de 32. No se puede cambiar después.",
+      "next": "Siguiente",
+      "back": "Atrás",
+      "install": "Ejecutar instalador",
+      "add": "Añadir app",
+      "discard": "Descartar",
+      "done": "Ya terminé de instalar",
+      "creating": "Creando el entorno de Wine…",
+      "addingExtra": "Instalando {{name}}…",
+      "patience": "Puede tardar varios minutos. Wine puede abrir sus propias ventanas.",
+      "installing": "Sigue la ventana del instalador. Al terminar, pulsa «Ya terminé de instalar».",
+      "pick": "¿Cuál abre la app?",
+      "nothing": "No se encontraron programas nuevos. Vuelve a buscar o elige el archivo.",
+      "chooseManually": "Elegir archivo…",
+      "rescan": "Volver a buscar"
+    },
+    "extras": {
+      "components": "Componentes que piden algunas apps",
+      "dxvkHint": "Mejor rendimiento en juegos y apps que usan Direct3D.",
+      "noVulkan": "Necesita drivers Vulkan, que no se encontraron.",
+      "noCabextract": "Instala cabextract en tu sistema para añadir estos componentes.",
+      "vcrun2022": {
+        "title": "Visual C++ 2015–2022",
+        "hint": "Corrige errores de «falta una DLL» en muchas apps."
+      },
+      "corefonts": {
+        "title": "Fuentes de Microsoft",
+        "hint": "Para texto que falta o se ve mal."
+      },
+      "dotnet48": {
+        "title": ".NET Framework 4.8",
+        "hint": "Para apps .NET. Tarda bastante."
+      }
+    },
+    "settings": {
+      "button": "Ajustes",
+      "title": "Ajustes de {{name}}",
+      "args": "Argumentos de inicio",
+      "env": "Variables de entorno",
+      "envHint": "Una por línea: NOMBRE=valor",
+      "envInvalid": "Esta línea no es válida: {{line}}",
+      "shared": "Otras apps usan este entorno: DXVK y los componentes también les afectan.",
+      "installComponents": "Instalar los componentes marcados",
+      "save": "Guardar"
+    },
+    "remove": {
+      "confirm": "Desinstalar",
+      "title": "¿Desinstalar {{name}}?",
+      "text": "Se quitará de la lista. Marca la casilla para borrar también la app y sus datos.",
+      "sharedText": "Se quitará de la lista. Su entorno es compartido o ya existía, así que se conserva.",
+      "deletePrefix": "Borrar su entorno (app y datos)"
+    },
+    "error": {
+      "unsupported_file": "Solo se admiten archivos .exe, .msi y .lnk.",
+      "file_missing": "El archivo ya no existe.",
+      "path_unresolved": "No se pudo saber dónde está el archivo.",
+      "prefix_missing": "El entorno de Wine ya no existe.",
+      "invalid_env": "Revisa las variables de entorno.",
+      "download_failed": "No se pudo descargar. Revisa tu conexión.",
+      "checksum_mismatch": "El archivo descargado no coincide con el esperado y no se usó.",
+      "write_failed": "No se pudo escribir en el disco.",
+      "unknown": "Algo salió mal:"
+    }
   }
 }

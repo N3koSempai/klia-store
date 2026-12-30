@@ -50,6 +50,19 @@
     <binary>klia-store</binary>
   </provides>
   <releases>
+    <release version="2.24.0" date="2026-12-29">
+      <description>
+        <p>Run your Windows apps from My Apps, using the Wine installed on your system.</p>
+        <ul>
+          <li>Drop an installer or a portable .exe, .msi or .lnk file to add it to your list</li>
+          <li>Each app can have its own Wine environment, or share an existing one</li>
+          <li>Set launch arguments and environment variables, and add DXVK, Visual C++, Microsoft fonts or .NET Framework 4.8</li>
+          <li>Uninstall an app from the list, with the option to delete its environment and data</li>
+          <li>Apps built from a GitHub tag archive, such as Jan, no longer fail the security check with "Invalid release URL format"</li>
+          <li>When a release cannot be checked, the security details now show the real reason</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.23.2" date="2026-12-16">
       <description>
         <p>Meet the new AppImage section: choose the folder where you keep your AppImages and manage them all from one place.</p>
