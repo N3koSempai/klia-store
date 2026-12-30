@@ -29,6 +29,13 @@ static GITHUB_RELEASE_ARCHIVE_REGEX: LazyLock<regex::Regex> = LazyLock::new(|| {
     regex::Regex::new(r"https://github\.com/([^/]+)/([^/]+)/archive/refs/tags/([^/]+)/(.+)$")
         .unwrap()
 });
+// Plain tag tarball, where the tag is the file name itself: archive/refs/tags/v1.0.tar.gz
+static GITHUB_TAG_ARCHIVE_REGEX: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(
+        r"https://github\.com/([^/]+)/([^/]+)/archive/refs/tags/([^/]+?)(\.tar\.gz|\.zip)$",
+    )
+    .unwrap()
+});
 static GITLAB_RELEASE_ASSET_REGEX: LazyLock<regex::Regex> = LazyLock::new(|| {
     regex::Regex::new(
         r"https://(gitlab\.[^/]+)/([^/]+(?:/[^/]+)*?)/-/releases/([^/]+)/downloads/(.+)$",
@@ -588,6 +595,15 @@ fn extract_release_info(url: &str) -> Option<(String, String, String, String, bo
         return Some((owner, repo, tag, filename, true, "github".to_string()));
     }
 
+    // GitHub tag tarball: https://github.com/owner/repo/archive/refs/tags/tag.tar.gz
+    if let Some(caps) = GITHUB_TAG_ARCHIVE_REGEX.captures(url) {
+        let owner = caps.get(1)?.as_str().to_string();
+        let repo = caps.get(2)?.as_str().to_string();
+        let tag = caps.get(3)?.as_str().to_string();
+        let filename = format!("{}{}", tag, caps.get(4)?.as_str());
+        return Some((owner, repo, tag, filename, true, "github".to_string()));
+    }
+
     // GitLab releases pattern: https://gitlab.DOMAIN/owner/repo/-/releases/tag/downloads/file
     // These are manually uploaded assets; a companion .sha256sum link may be available
     if let Some(caps) = GITLAB_RELEASE_ASSET_REGEX.captures(url) {
@@ -976,13 +992,13 @@ pub async fn verify_app_hash(app_id: String) -> Result<VerificationResult, Strin
                     commit: release_tag.clone(),
                     verified: release_verified.is_ok(),
                     remote_commit: Some(release_tag.clone()),
-                    error: if is_generated_archive {
-                        Some(format!(
+                    error: match &release_verified {
+                        Err(e) => Some(e.clone()),
+                        Ok(()) if is_generated_archive => Some(format!(
                             "SHA256 cannot be verified for auto-generated archives from {}. The release exists but the archive is generated on-demand.",
                             platform
-                        ))
-                    } else {
-                        release_verified.err()
+                        )),
+                        Ok(()) => None,
                     },
                     platform: platform.clone(),
                     is_sha256_unverifiable: is_generated_archive,
@@ -1243,6 +1259,16 @@ mod tests {
         .unwrap();
         assert_eq!(t, "v2");
         assert!(archive);
+
+        for (url, tag, file) in [
+            ("https://github.com/janhq/jan/archive/refs/tags/v0.8.8.tar.gz", "v0.8.8", "v0.8.8.tar.gz"),
+            ("https://github.com/owner/repo/archive/refs/tags/0.10.4.zip", "0.10.4", "0.10.4.zip"),
+        ] {
+            let (_, _, t, f, archive, plat) = extract_release_info(url).unwrap();
+            assert_eq!((t.as_str(), f.as_str()), (tag, file), "{url}");
+            assert!(archive);
+            assert_eq!(plat, "github");
+        }
 
         let (d, p, t, f, archive, plat) = extract_release_info(
             "https://gitlab.com/g/p/-/releases/v3/downloads/x.zip",
