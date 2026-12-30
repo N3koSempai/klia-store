@@ -798,5 +798,93 @@
         "unknown": "Une erreur s'est produite. Réessayez."
       }
     }
+  },
+  "wine": {
+    "name": "Nom",
+    "prefix": "Environnement Wine",
+    "cancel": "Annuler",
+    "retry": "Vérifier à nouveau",
+    "launch": "Lancer",
+    "added": "{{name}} est prête à être utilisée.",
+    "noWine": "Wine n’est pas installé sur votre système. Installez-le avec votre gestionnaire de paquets pour lancer des applications Windows.",
+    "drop": {
+      "title": "Déposez une application Windows ici",
+      "text": "Un installateur ou une application portable : .exe, .msi ou .lnk.",
+      "choose": "Choisir un fichier"
+    },
+    "setup": {
+      "title": "Configurer l’application Windows",
+      "isInstaller": "C’est un installateur : l’exécuter maintenant",
+      "isPortable": "C’est l’application elle-même (portable)",
+      "trust": "Wine n’isole pas les applications : elles peuvent accéder à vos fichiers. N’exécutez que des fichiers de sources fiables.",
+      "newPrefix": "Un nouvel environnement réservé à cette application (recommandé)",
+      "existingPrefix": "Utiliser un environnement existant",
+      "advanced": "Options avancées",
+      "arch": "Type de Windows",
+      "win64": "64 bits (recommandé)",
+      "win32": "32 bits, pour les très anciennes applications",
+      "archHint": "Un environnement 64 bits exécute aussi les applications 32 bits. Ce choix est définitif.",
+      "next": "Suivant",
+      "back": "Retour",
+      "install": "Lancer l’installateur",
+      "add": "Ajouter l’application",
+      "discard": "Abandonner",
+      "done": "J’ai terminé l’installation",
+      "creating": "Création de l’environnement Wine…",
+      "addingExtra": "Installation de {{name}}…",
+      "patience": "Cela peut prendre plusieurs minutes. Wine peut ouvrir ses propres fenêtres.",
+      "installing": "Suivez la fenêtre de l’installateur. Une fois terminé, cliquez sur « J’ai terminé l’installation ».",
+      "pick": "Lequel ouvre l’application ?",
+      "nothing": "Aucun nouveau programme trouvé. Relancez la recherche ou choisissez le fichier.",
+      "chooseManually": "Choisir un fichier…",
+      "rescan": "Rechercher à nouveau"
+    },
+    "extras": {
+      "components": "Composants requis par certaines applications",
+      "dxvkHint": "Meilleures performances pour les jeux et applications Direct3D.",
+      "noVulkan": "Nécessite des pilotes Vulkan, introuvables.",
+      "noCabextract": "Installez cabextract sur votre système pour ajouter ces composants.",
+      "vcrun2022": {
+        "title": "Visual C++ 2015–2022",
+        "hint": "Corrige les erreurs « DLL manquante » de nombreuses applications."
+      },
+      "corefonts": {
+        "title": "Polices Microsoft",
+        "hint": "Pour le texte absent ou mal affiché."
+      },
+      "dotnet48": {
+        "title": ".NET Framework 4.8",
+        "hint": "Pour les applications .NET. Très long."
+      }
+    },
+    "settings": {
+      "button": "Réglages",
+      "title": "Réglages de {{name}}",
+      "args": "Arguments de lancement",
+      "env": "Variables d’environnement",
+      "envHint": "Une par ligne : NOM=valeur",
+      "envInvalid": "Cette ligne n’est pas valide : {{line}}",
+      "shared": "D’autres applications utilisent cet environnement : DXVK et les composants les affectent aussi.",
+      "installComponents": "Installer les composants sélectionnés",
+      "save": "Enregistrer"
+    },
+    "remove": {
+      "confirm": "Désinstaller",
+      "title": "Désinstaller {{name}} ?",
+      "text": "Elle sera retirée de la liste. Cochez la case pour supprimer aussi l’application et ses données.",
+      "sharedText": "Elle sera retirée de la liste. Son environnement est partagé ou existait déjà : il est conservé.",
+      "deletePrefix": "Supprimer son environnement (application et données)"
+    },
+    "error": {
+      "unsupported_file": "Seuls les fichiers .exe, .msi et .lnk sont pris en charge.",
+      "file_missing": "Le fichier n’existe plus.",
+      "path_unresolved": "Impossible de déterminer l’emplacement du fichier.",
+      "prefix_missing": "L’environnement Wine n’existe plus.",
+      "invalid_env": "Vérifiez les variables d’environnement.",
+      "download_failed": "Le téléchargement a échoué. Vérifiez votre connexion.",
+      "checksum_mismatch": "Le fichier téléchargé ne correspond pas à celui attendu et n’a pas été utilisé.",
+      "write_failed": "Impossible d’écrire sur le disque.",
+      "unknown": "Une erreur s’est produite :"
+    }
   }
 }

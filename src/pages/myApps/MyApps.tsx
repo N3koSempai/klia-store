@@ -36,6 +36,7 @@ import { refreshInstalledPackages } from "../../services/installedPackages";
 import { useAppImageStore } from "../../store/appImageStore";
 import { useDebSupportEnabled } from "../../store/debSupportStore";
 import { useInstalledAppsStore } from "../../store/installedAppsStore";
+import { useWineStore } from "../../store/wineStore";
 import { brand, hues, lines, neutral, status } from "../../theme/tokens";
 import { debFailureKey, refreshDebSources } from "../../utils/debOperations";
 import { type DebUpdateStatus, originHost } from "../../utils/debUpdates";
@@ -46,6 +47,7 @@ import { AppCardWrapper } from "./components/AppCardWrapper";
 import { AppImageSection } from "./components/AppImageSection";
 import { InstalledAppCard } from "./components/InstalledAppCard";
 import { type AppSource, SourceToggle } from "./components/SourceToggle";
+import { WineSection } from "./components/wine/WineSection";
 import { useDebApps } from "./hooks/useDebApps";
 import { useDebUpdates } from "./hooks/useDebUpdates";
 
@@ -95,6 +97,7 @@ export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
 	const source: AppSource =
 		!debEnabled && selectedSource === "deb" ? "flatpak" : selectedSource;
 	const appImageCount = useAppImageStore((state) => state.apps?.length ?? 0);
+	const wineCount = useWineStore((state) => state.apps.length);
 	const { debApps, isLoadingDebs, loadDebApps } = useDebApps();
 	const {
 		statuses: debStatuses,
@@ -473,7 +476,9 @@ export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
 			? (debApps?.length ?? 0)
 			: source === "appimage"
 				? appImageCount
-				: installedApps.length;
+				: source === "wine"
+					? wineCount
+					: installedApps.length;
 
 	return (
 		<Box
@@ -557,8 +562,8 @@ export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
 								onChange={setSource}
 								sources={
 									debEnabled
-										? ["flatpak", "deb", "appimage"]
-										: ["flatpak", "appimage"]
+										? ["flatpak", "deb", "appimage", "wine"]
+										: ["flatpak", "appimage", "wine"]
 								}
 								updates={{ flatpak: flatpakCount, deb: debCount }}
 							/>
@@ -669,6 +674,8 @@ export const MyApps = ({ onBack, onDeveloperSelect }: MyAppsProps) => {
 				{/* Apps grid - simple CSS grid for better performance */}
 				{source === "appimage" ? (
 					<AppImageSection />
+				) : source === "wine" ? (
+					<WineSection />
 				) : source === "deb" ? (
 					isLoadingDebs ? (
 						<Box sx={{ textAlign: "center", py: 8 }}>

@@ -14,6 +14,7 @@ mod http;
 mod image_cache;
 mod system_info;
 mod verify;
+mod wine;
 
 use serde::Serialize;
 use std::collections::HashMap;
@@ -2147,6 +2148,16 @@ pub fn run() {
             appimage_install::delete_appimage,
             appimage_verify::verify_appimage,
             appimage_verify::compare_appimage_hash,
+            wine::wine_host_info,
+            wine::wine_inspect_file,
+            wine::wine_create_prefix,
+            wine::wine_delete_prefix,
+            wine::wine_scan_prefix,
+            wine::wine_run_installer,
+            wine::wine_launch,
+            wine::wine_install_dxvk,
+            wine::wine_remove_dxvk,
+            wine::wine_install_component,
             local_deb::inspect_local_deb,
             local_deb::check_local_deb_dependencies,
             local_deb::install_local_deb,
