@@ -50,6 +50,15 @@
     <binary>klia-store</binary>
   </provides>
   <releases>
+    <release version="2.24.0" date="2026-12-29">
+      <description>
+        <p>Fixes a security verification error that blocked some installs.</p>
+        <ul>
+          <li>Apps built from a GitHub tag archive, such as Jan, no longer fail with "Invalid release URL format"</li>
+          <li>When a release cannot be checked, the security details now show the real reason</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.23.2" date="2026-12-16">
       <description>
         <p>Meet the new AppImage section: choose the folder where you keep your AppImages and manage them all from one place.</p>
