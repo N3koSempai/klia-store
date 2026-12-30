@@ -727,5 +727,93 @@
         "unknown": "問題が発生しました。もう一度お試しください。"
       }
     }
+  },
+  "wine": {
+    "name": "名前",
+    "prefix": "Wine環境",
+    "cancel": "キャンセル",
+    "retry": "再確認",
+    "launch": "起動",
+    "added": "{{name}} を使う準備ができました。",
+    "noWine": "Wineがインストールされていません。Windowsアプリを実行するには、パッケージマネージャーでインストールしてください。",
+    "drop": {
+      "title": "Windowsアプリをここにドロップ",
+      "text": "インストーラーまたはポータブル版の .exe、.msi、.lnk ファイル。",
+      "choose": "ファイルを選択"
+    },
+    "setup": {
+      "title": "Windowsアプリの設定",
+      "isInstaller": "インストーラーです：今すぐ実行する",
+      "isPortable": "アプリ本体です（ポータブル版）",
+      "trust": "Wineはアプリを隔離しません。アプリはあなたのファイルにアクセスできます。信頼できる入手元のファイルだけを実行してください。",
+      "newPrefix": "このアプリ専用の新しい環境（推奨）",
+      "existingPrefix": "既存の環境を使う",
+      "advanced": "詳細オプション",
+      "arch": "Windowsの種類",
+      "win64": "64ビット（推奨）",
+      "win32": "32ビット（非常に古いアプリ向け）",
+      "archHint": "64ビット環境でも32ビットアプリを実行できます。後から変更はできません。",
+      "next": "次へ",
+      "back": "戻る",
+      "install": "インストーラーを実行",
+      "add": "アプリを追加",
+      "discard": "破棄",
+      "done": "インストールが終わりました",
+      "creating": "Wine環境を作成しています…",
+      "addingExtra": "{{name}} をインストールしています…",
+      "patience": "数分かかることがあります。Wineが独自のウィンドウを開く場合があります。",
+      "installing": "インストーラーの画面に従ってください。終わったら「インストールが終わりました」を押します。",
+      "pick": "アプリを起動するのはどれですか？",
+      "nothing": "新しいプログラムが見つかりません。再検索するかファイルを選んでください。",
+      "chooseManually": "ファイルを選択…",
+      "rescan": "再検索"
+    },
+    "extras": {
+      "components": "一部のアプリに必要なコンポーネント",
+      "dxvkHint": "Direct3Dを使うゲームやアプリの性能を向上させます。",
+      "noVulkan": "Vulkanドライバーが必要ですが、見つかりません。",
+      "noCabextract": "これらを追加するには、システムに cabextract をインストールしてください。",
+      "vcrun2022": {
+        "title": "Visual C++ 2015–2022",
+        "hint": "多くのアプリの「DLLがありません」エラーを解決します。"
+      },
+      "corefonts": {
+        "title": "Microsoftフォント",
+        "hint": "文字が表示されない、または崩れる場合に。"
+      },
+      "dotnet48": {
+        "title": ".NET Framework 4.8",
+        "hint": ".NETアプリ向け。時間がかかります。"
+      }
+    },
+    "settings": {
+      "button": "設定",
+      "title": "{{name}} の設定",
+      "args": "起動引数",
+      "env": "環境変数",
+      "envHint": "1行に1つ：名前=値",
+      "envInvalid": "この行は無効です：{{line}}",
+      "shared": "他のアプリもこの環境を使っています。DXVKとコンポーネントはそれらにも影響します。",
+      "installComponents": "選択したコンポーネントをインストール",
+      "save": "保存"
+    },
+    "remove": {
+      "confirm": "アンインストール",
+      "title": "{{name}} をアンインストールしますか？",
+      "text": "一覧から削除されます。アプリとデータも削除するにはチェックしてください。",
+      "sharedText": "一覧から削除されます。環境は共有または既存のものなので残ります。",
+      "deletePrefix": "環境を削除（アプリとデータ）"
+    },
+    "error": {
+      "unsupported_file": "対応しているのは .exe、.msi、.lnk のみです。",
+      "file_missing": "ファイルが存在しません。",
+      "path_unresolved": "ファイルの場所を特定できませんでした。",
+      "prefix_missing": "Wine環境が存在しません。",
+      "invalid_env": "環境変数を確認してください。",
+      "download_failed": "ダウンロードに失敗しました。接続を確認してください。",
+      "checksum_mismatch": "ダウンロードしたファイルが想定と一致しないため、使用しませんでした。",
+      "write_failed": "ディスクに書き込めませんでした。",
+      "unknown": "エラーが発生しました："
+    }
   }
 }

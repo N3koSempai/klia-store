@@ -776,5 +776,93 @@
         "unknown": "Something went wrong. Try again."
       }
     }
+  },
+  "wine": {
+    "name": "Name",
+    "prefix": "Wine environment",
+    "cancel": "Cancel",
+    "retry": "Check again",
+    "launch": "Launch",
+    "added": "{{name}} is ready to use.",
+    "noWine": "Wine is not installed on your system. Install it with your package manager to run Windows apps.",
+    "drop": {
+      "title": "Drop a Windows app here",
+      "text": "An installer or a portable .exe, .msi or .lnk file.",
+      "choose": "Choose file"
+    },
+    "setup": {
+      "title": "Set up Windows app",
+      "isInstaller": "It is an installer: run it now",
+      "isPortable": "It is the app itself (portable)",
+      "trust": "Wine does not isolate apps: they can access your files. Only run files from sources you trust.",
+      "newPrefix": "New environment just for this app (recommended)",
+      "existingPrefix": "Use an existing environment",
+      "advanced": "Advanced options",
+      "arch": "Windows type",
+      "win64": "64-bit (recommended)",
+      "win32": "32-bit, for very old apps",
+      "archHint": "A 64-bit environment also runs 32-bit apps. This cannot be changed later.",
+      "next": "Next",
+      "back": "Back",
+      "install": "Run installer",
+      "add": "Add app",
+      "discard": "Discard",
+      "done": "I finished installing",
+      "creating": "Creating the Wine environment…",
+      "addingExtra": "Installing {{name}}…",
+      "patience": "This can take several minutes. Wine may open its own windows.",
+      "installing": "Follow the installer window. When you finish, press \"I finished installing\".",
+      "pick": "Which one opens the app?",
+      "nothing": "No new programs were found. Search again or choose the file yourself.",
+      "chooseManually": "Choose file…",
+      "rescan": "Search again"
+    },
+    "extras": {
+      "components": "Components some apps need",
+      "dxvkHint": "Better performance for games and apps that use Direct3D.",
+      "noVulkan": "Needs Vulkan drivers, which were not found.",
+      "noCabextract": "Install cabextract on your system to add these components.",
+      "vcrun2022": {
+        "title": "Visual C++ 2015–2022",
+        "hint": "Fixes \"missing DLL\" errors in many apps."
+      },
+      "corefonts": {
+        "title": "Microsoft fonts",
+        "hint": "For missing or badly drawn text."
+      },
+      "dotnet48": {
+        "title": ".NET Framework 4.8",
+        "hint": "For .NET apps. Takes a long time."
+      }
+    },
+    "settings": {
+      "button": "Settings",
+      "title": "Settings for {{name}}",
+      "args": "Launch arguments",
+      "env": "Environment variables",
+      "envHint": "One per line: NAME=value",
+      "envInvalid": "This line is not valid: {{line}}",
+      "shared": "Other apps use this environment: DXVK and components also affect them.",
+      "installComponents": "Install selected components",
+      "save": "Save"
+    },
+    "remove": {
+      "confirm": "Uninstall",
+      "title": "Uninstall {{name}}?",
+      "text": "It will be removed from the list. Tick the box to also delete the app and its data.",
+      "sharedText": "It will be removed from the list. Its environment is shared or was already there, so it is kept.",
+      "deletePrefix": "Delete its environment (app and data)"
+    },
+    "error": {
+      "unsupported_file": "Only .exe, .msi and .lnk files are supported.",
+      "file_missing": "The file no longer exists.",
+      "path_unresolved": "The location of the file could not be determined.",
+      "prefix_missing": "The Wine environment no longer exists.",
+      "invalid_env": "Check the environment variables.",
+      "download_failed": "The download failed. Check your connection.",
+      "checksum_mismatch": "The downloaded file does not match the expected one, so it was not used.",
+      "write_failed": "Could not write to disk.",
+      "unknown": "Something went wrong:"
+    }
   }
 }

@@ -1,7 +1,7 @@
 import { ToggleButton, ToggleButtonGroup } from "@mui/material";
 import { lines, neutral } from "../../../theme/tokens";
 
-export type AppSource = "flatpak" | "deb" | "appimage";
+export type AppSource = "flatpak" | "deb" | "appimage" | "wine";
 
 interface SourceToggleProps {
 	value: AppSource;
@@ -16,6 +16,7 @@ const SOURCES: Array<{ value: AppSource; label: string }> = [
 	{ value: "flatpak", label: "Flatpak" },
 	{ value: "deb", label: "Deb" },
 	{ value: "appimage", label: "AppImage" },
+	{ value: "wine", label: "Windows" },
 ];
 
 export const SourceToggle = ({
